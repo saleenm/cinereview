@@ -31,6 +31,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MOVIES_DB_SERVICE_ROLE_KEY: ${{ secrets.MOVIES_DB_SERVICE_ROLE_KEY }}
 
       - name: Commit and push
         env:
@@ -47,4 +48,4 @@ jobs:
             git push
           fi
 
-      # Vercel auto-deploys via GitHub integration — no manual deploy needed
+      # النشر على Cloudflare يتم تلقائياً عبر deploy-cloudflare.yml عند الـ push

@@ -24,13 +24,13 @@ interface Props { params: Promise<{ locale: string; slug: string }> }
 export const revalidate = 86400
 
 export async function generateStaticParams() {
-  const slugs = getAllSlugs()
+  const slugs = (await getAllSlugs())
   return ['ar', 'en'].flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
-  const movie = getMovieBySlug(slug)
+  const movie = (await getMovieBySlug(slug))
   if (!movie) return {}
   const BASE = 'https://cinereview-mu.vercel.app'
   const title = `${locale === 'ar' ? movie.title_ar : movie.title} (${movie.year})`
@@ -84,7 +84,7 @@ function RatingBar({ label, value }: { label: string; value: number }) {
   )
 }
 
-function MovieJsonLd({ movie, locale }: { movie: ReturnType<typeof getMovieBySlug>; locale: string }) {
+function MovieJsonLd({ movie, locale }: { movie: Awaited<ReturnType<typeof getMovieBySlug>>; locale: string }) {
   if (!movie) return null
   const title = locale === 'ar' ? movie.title_ar : movie.title
   const description = getMovieDescription(movie, locale).slice(0, 300)
@@ -160,7 +160,7 @@ function MovieJsonLd({ movie, locale }: { movie: ReturnType<typeof getMovieBySlu
 
 export default async function MoviePage({ params }: Props) {
   const { locale, slug } = await params
-  const movie = getMovieBySlug(slug)
+  const movie = (await getMovieBySlug(slug))
   if (!movie) notFound()
 
   const t = await getTranslations('movie')
@@ -173,7 +173,7 @@ export default async function MoviePage({ params }: Props) {
   const pros = isRTL ? movie.pros_ar : movie.pros_en
   const cons = isRTL ? movie.cons_ar : movie.cons_en
 
-  const related = getMovies()
+  const related = (await getMovies())
     .filter((m) => m.slug !== movie.slug && m.genres.some((g) => movie.genres.includes(g)))
     .sort((a, b) => {
       // Prioritize: same director > same era (±10y) > higher rating

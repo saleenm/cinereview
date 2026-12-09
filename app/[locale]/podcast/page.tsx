@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PodcastPage({ params }: Props) {
   const { locale } = await params
   const isAr = locale === 'ar'
-  const posts = getAllBlogPosts().slice(0, 20)
+  const posts = (await getAllBlogPosts()).slice(0, 20)
   const rssUrl = `https://cinereview-ar.vercel.app/api/podcast?locale=${locale}`
 
   const APPS = [

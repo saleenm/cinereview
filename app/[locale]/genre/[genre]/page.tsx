@@ -26,7 +26,7 @@ const GENRE_NAMES_AR: Record<string, string> = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, genre } = await params
   const isAr = locale === 'ar'
-  const movies = genre === 'all' ? getMovies({ sort: 'rating', limit: 1 }) : getMovies({ genre, sort: 'rating', limit: 1 })
+  const movies = genre === 'all' ? (await getMovies({ sort: 'rating', limit: 1 })) : (await getMovies({ genre, sort: 'rating', limit: 1 }))
   const ogImage = movies[0]?.backdrop_url || movies[0]?.poster_url || `${BASE}/logos/icon-512.png`
   const genreAr = GENRE_NAMES_AR[genre] || genre
   const genreEn = genre === 'all' ? 'All Genres' : genre.charAt(0).toUpperCase() + genre.slice(1)
@@ -68,7 +68,7 @@ export default async function GenrePage({ params }: Props) {
   const isAll = genre === 'all'
   if (!isAll && !GENRE_KEYS.includes(genre as Genre)) notFound()
 
-  const movies = isAll ? getMovies() : getMovies({ genre })
+  const movies = isAll ? (await getMovies()) : (await getMovies({ genre }))
   const genreKey = genre as Genre
   const genreName = isAll ? tg('all') : tg(genreKey)
   const isRTL = locale === 'ar'

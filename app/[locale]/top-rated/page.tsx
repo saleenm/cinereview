@@ -47,7 +47,7 @@ export default async function TopRatedPage({ params }: Props) {
   const tg = await getTranslations('genres')
   const isRTL = locale === 'ar'
 
-  const movies = getMovies({ sort: 'rating' })
+  const movies = (await getMovies({ sort: 'rating' }))
 
   const getRankStyle = (i: number) => {
     if (i === 0) return { bg: 'linear-gradient(135deg, #f59e0b, #d97706)', color: '#000', size: 'text-xl' }

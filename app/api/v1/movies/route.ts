@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   const minRating = parseFloat(searchParams.get('min_rating') || '0')
   const year = parseInt(searchParams.get('year') || '0')
 
-  let movies = getMovies()
+  let movies = (await getMovies())
 
   if (genre) movies = movies.filter(m => (m.genres as string[]).includes(genre.toLowerCase()))
   if (minRating > 0) movies = movies.filter(m => m.rating_overall >= minRating)

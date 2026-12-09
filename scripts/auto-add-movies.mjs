@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
  * CineReview — Auto Movie Adder
- * يضيف 20 فيلم يومياً من TMDB ويترجمها بالـ AI ثم ينشر على Vercel
+ * يضيف أفلاماً يومياً من TMDB ويحفظها مباشرة في جدول movies على Supabase
  *
  * المتطلبات (في .env.local):
  *   TMDB_API_KEY=your_key_here
  *   OPENROUTER_API_KEY=sk-or-v1-...
+ *   MOVIES_DB_SERVICE_ROLE_KEY=...   (مفتاح service role لمشروع Supabase cinereview)
  */
 
 import fs from 'fs'
 import path from 'path'
-import { execSync } from 'child_process'
 import { fileURLToPath } from 'url'
+import { toRow, restClient } from './lib/movie-rows.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(__dirname, '..')
-const MOVIES_FILE = path.join(ROOT, 'lib', 'movies.ts')
 const TRACKER_FILE = path.join(__dirname, 'added-movies.json')
 
 // ─── Load env ─────────────────────────────────────────────────────────────────
@@ -75,17 +75,29 @@ function saveTracker(data) {
   fs.writeFileSync(TRACKER_FILE, JSON.stringify(data, null, 2))
 }
 
-// ─── Get existing slugs from movies.ts ───────────────────────────────────────
-function getExistingSlugs() {
-  const content = fs.readFileSync(MOVIES_FILE, 'utf8')
-  const matches = content.matchAll(/slug: '([^']+)'/g)
-  return new Set([...matches].map(m => m[1]))
+// ─── Movies database (Supabase) ──────────────────────────────────────────────
+// Writes need the service role key; reads of the public table use the same client.
+function getDb() {
+  return restClient(
+    process.env.MOVIES_DB_URL || 'https://myhshtzwdctyarmjkcwy.supabase.co',
+    process.env.MOVIES_DB_SERVICE_ROLE_KEY
+  )
 }
 
-function getNextId() {
-  const content = fs.readFileSync(MOVIES_FILE, 'utf8')
-  const ids = [...content.matchAll(/id: '(\d+)'/g)].map(m => parseInt(m[1]))
-  return Math.max(...ids) + 1
+async function loadExisting(db) {
+  const rows = await db.selectAll('slug,legacy_id,position')
+  const ids = rows.map(r => parseInt(r.legacy_id)).filter(n => !Number.isNaN(n))
+  const positions = rows.map(r => r.position || 0)
+  return {
+    slugs: new Set(rows.map(r => r.slug)),
+    nextId: (ids.length ? Math.max(...ids) : 0) + 1,
+    nextPosition: (positions.length ? Math.max(...positions) : 0) + 1,
+  }
+}
+
+// generateMovieTS() builds an object literal with escaped strings; turn it into an object.
+function tsToMovie(ts) {
+  return new Function(`return (${ts.trim().replace(/,$/, '')})`)()
 }
 
 // ─── TMDB API ─────────────────────────────────────────────────────────────────
@@ -349,32 +361,15 @@ function generateMovieTS(id, movie, credits, videos, ai) {
   return { slug, ts }
 }
 
-// ─── Inject into movies.ts ───────────────────────────────────────────────────
-function appendMovies(moviesTS) {
-  let content = fs.readFileSync(MOVIES_FILE, 'utf8')
-
-  // Find the closing ] of the MOVIES array — search for last ']' on its own line
-  // followed by a blank line (supports cases where comments/constants follow the array)
-  let insertPoint = content.lastIndexOf('\n]\n\nexport function')
-  if (insertPoint === -1) insertPoint = content.lastIndexOf('\n]\n\n// ')
-  if (insertPoint === -1) insertPoint = content.lastIndexOf('\n]\n\nconst ')
-  if (insertPoint === -1) insertPoint = content.lastIndexOf('\n]\n')
-  if (insertPoint === -1) throw new Error('لم أجد نقطة الإدراج في movies.ts')
-
-  const newMovies = '\n' + moviesTS.join('\n') + '\n'
-  content = content.slice(0, insertPoint) + newMovies + content.slice(insertPoint)
-
-  fs.writeFileSync(MOVIES_FILE, content)
-}
-
-// ─── Main ─────────────────────────────────────────────────────────────────────
 async function main() {
   console.log('🎬 CineReview Auto Movie Adder')
   console.log('=' .repeat(50))
 
   const tracker = loadTracker()
-  const existingSlugs = getExistingSlugs()
-  let nextId = getNextId()
+  const db = getDb()
+  const existing = await loadExisting(db)
+  const existingSlugs = existing.slugs
+  let nextId = existing.nextId
 
   console.log(`📊 الأفلام الحالية: ${existingSlugs.size}`)
   console.log(`🔢 ID التالي: ${nextId}`)
@@ -453,52 +448,17 @@ async function main() {
     return
   }
 
-  // Inject into movies.ts
-  console.log(`\n💾 إضافة ${added.length} فيلم إلى movies.ts...`)
-  appendMovies(added.map(m => m.ts))
+  // Save to Supabase
+  console.log(`\n💾 إضافة ${added.length} فيلم إلى قاعدة البيانات...`)
+  const rows = added.map((m, i) => toRow(tsToMovie(m.ts), existing.nextPosition + i))
+  await db.upsert(rows)
 
-  const isCI = process.env.CI === 'true' || process.env.GITHUB_ACTIONS === 'true'
-
-  if (isCI) {
-    // In GitHub Actions: just update tracker, commit handled by workflow
-    tracker.last_page = page
-    tracker.total_added = (tracker.total_added || 0) + added.length
-    tracker.last_run = new Date().toISOString()
-    tracker.tmdb_ids = [...(tracker.tmdb_ids || []), ...added.map(m => m.id)]
-    saveTracker(tracker)
-    console.log('\n✅ GitHub Actions: Vercel سيبني وينشر تلقائياً عند الـ push')
-  } else {
-    // Local: build then deploy
-    console.log('\n🔨 بناء المشروع...')
-    try {
-      execSync('npx next build', { cwd: ROOT, stdio: 'inherit' })
-    } catch (e) {
-      console.error('❌ فشل البناء! التراجع عن التغييرات...')
-      let content = fs.readFileSync(MOVIES_FILE, 'utf8')
-      for (const m of added) {
-        const start = content.indexOf(`\n  {\n    id: '${m.id}',`)
-        const end = content.indexOf('\n  },\n', start) + 5
-        if (start !== -1) content = content.slice(0, start) + content.slice(end)
-      }
-      fs.writeFileSync(MOVIES_FILE, content)
-      console.error('تم التراجع. تحقق من الأخطاء ثم أعد المحاولة.')
-      process.exit(1)
-    }
-
-    tracker.last_page = page
-    tracker.total_added = (tracker.total_added || 0) + added.length
-    tracker.last_run = new Date().toISOString()
-    tracker.tmdb_ids = [...(tracker.tmdb_ids || []), ...added.map(m => m.id)]
-    saveTracker(tracker)
-
-    console.log('\n🚀 نشر على Vercel...')
-    try {
-      execSync('npx vercel --prod --yes', { cwd: ROOT, stdio: 'inherit' })
-      console.log('\n✨ تم النشر بنجاح!')
-    } catch (e) {
-      console.error('⚠️ النشر فشل، لكن الملفات محدّثة محلياً')
-    }
-  }
+  tracker.last_page = page
+  tracker.total_added = (tracker.total_added || 0) + added.length
+  tracker.last_run = new Date().toISOString()
+  tracker.tmdb_ids = [...(tracker.tmdb_ids || []), ...added.map(m => m.id)]
+  saveTracker(tracker)
+  console.log('\n✅ تم الحفظ. الموقع يعرض الأفلام الجديدة خلال ساعة (إعادة التحقق من الكاش)')
 
   // Summary
   console.log('\n' + '='.repeat(50))

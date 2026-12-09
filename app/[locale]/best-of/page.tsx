@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Metadata } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import { getAvailableYears, getMoviesByYear } from '@/lib/movies'
+import { getAvailableYears, getMovies } from '@/lib/movies'
 import { LOCALES } from '@/lib/types'
 
 interface Props { params: Promise<{ locale: string }> }
@@ -21,7 +21,9 @@ export function generateStaticParams() {
 export default async function BestOfPage({ params }: Props) {
   const { locale } = await params
   const t = await getTranslations('bestOf')
-  const years = getAvailableYears()
+  const years = (await getAvailableYears())
+  const yearCounts = new Map<number, number>()
+  for (const m of await getMovies()) yearCounts.set(m.year, (yearCounts.get(m.year) ?? 0) + 1)
 
   // Group by decade
   const decades = new Map<number, number[]>()
@@ -46,7 +48,7 @@ export default async function BestOfPage({ params }: Props) {
               <h2 className="text-lg font-bold text-amber-400 mb-3">{decade}s</h2>
               <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3">
                 {decadeYears.sort((a, b) => b - a).map((year) => {
-                  const count = getMoviesByYear(year).length
+                  const count = yearCounts.get(year) ?? 0
                   return (
                     <Link
                       key={year}

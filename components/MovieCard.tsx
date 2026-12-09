@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { Movie } from '@/lib/types'
 import { GENRE_ICONS, GENRE_COLORS } from '@/lib/types'
-import { getMovieDescription } from '@/lib/movies'
+import { getMovieDescription } from '@/lib/movie-utils'
 import StarRating from '@/components/StarRating'
 
 const FALLBACK_POSTER = 'https://image.tmdb.org/t/p/w500/wwemzKWzjKYJFfCeiB57q3r4Bcm.png'
@@ -94,7 +94,7 @@ export default function MovieCard({ movie, locale, variant = 'default' }: Props)
             <span className="w-1 h-1 rounded-full bg-gray-700 flex-shrink-0" />
             <span>{movie.duration}{durationLabel}</span>
           </p>
-          <p className="text-gray-400 text-sm line-clamp-2 leading-relaxed">{desc}</p>
+          {desc && <p className="text-gray-400 text-sm line-clamp-2 leading-relaxed">{desc}</p>}
           <div className="mt-3 flex items-center gap-3 pt-3 border-t border-gray-800/60">
             <span className="text-xs text-gray-500 flex items-center gap-1">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="text-yellow-500"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>

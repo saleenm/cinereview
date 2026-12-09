@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
   const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '10')))
   const genre = searchParams.get('genre')
 
-  let movies = getMovies()
+  let movies = (await getMovies())
   if (genre) movies = movies.filter(m => (m.genres as string[]).includes(genre.toLowerCase()))
 
   const results = movies

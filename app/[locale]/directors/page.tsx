@@ -37,7 +37,7 @@ export default async function DirectorsPage({ params }: Props) {
   const { locale } = await params
   const t = await getTranslations('directorPage')
   const isRTL = locale === 'ar'
-  const directors = getAllDirectors()
+  const directors = (await getAllDirectors())
   const sorted = [...directors].sort((a, b) => b.movies.length - a.movies.length)
 
   return (

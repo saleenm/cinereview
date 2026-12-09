@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
   const locale = searchParams.get('locale') || 'en'
   const baseUrl = 'https://cinereview-ar.vercel.app'
 
-  const posts = getAllBlogPosts().slice(0, 50)
+  const posts = (await getAllBlogPosts()).slice(0, 50)
   const isAr = locale === 'ar'
 
   const title = isAr ? 'CineReview بودكاست — أعظم أفلام العالم' : 'CineReview Podcast — World\'s Greatest Films'

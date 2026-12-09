@@ -6,7 +6,7 @@ export async function GET(req: NextRequest) {
   const genre = req.nextUrl.searchParams.get('genre')?.toLowerCase().trim() || ''
   const limit = Math.min(200, parseInt(req.nextUrl.searchParams.get('limit') || '8'))
 
-  let movies = getMovies()
+  let movies = (await getMovies())
 
   // Filter by genre
   if (genre) {

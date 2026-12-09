@@ -21,7 +21,7 @@ function localizedUrls(path: string, priority: number, changeFreq: MetadataRoute
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const slugs = getAllSlugs()
+  const slugs = (await getAllSlugs())
 
   return [
     // Home pages
@@ -43,15 +43,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Blog index
     ...localizedUrls('/blog', 0.8, 'daily'),
     // Blog posts — exclude auto-generated thin-content posts (noindex: true)
-    ...getAllBlogPosts().filter((p) => !p.noindex).flatMap((p) => localizedUrls(`/blog/${p.slug}`, 0.7, 'weekly')),
+    ...(await getAllBlogPosts()).filter((p) => !p.noindex).flatMap((p) => localizedUrls(`/blog/${p.slug}`, 0.7, 'weekly')),
     // Directors
     ...localizedUrls('/directors', 0.8, 'weekly'),
-    ...getAllDirectors().flatMap((d) => localizedUrls(`/director/${d.slug}`, 0.7, 'monthly')),
+    ...(await getAllDirectors()).flatMap((d) => localizedUrls(`/director/${d.slug}`, 0.7, 'monthly')),
     // Actors excluded from sitemap — thin content, hurts crawl budget.
     // Pages are still accessible via internal links + hreflang.
     // Best-of years
     ...localizedUrls('/best-of', 0.8, 'monthly'),
-    ...getAvailableYears().flatMap((y) => localizedUrls(`/best-of/${y}`, 0.7, 'monthly')),
+    ...(await getAvailableYears()).flatMap((y) => localizedUrls(`/best-of/${y}`, 0.7, 'monthly')),
     // Collections
     ...COLLECTIONS.map((c) => localizedUrls(`/collection/${c.slug}`, 0.8, 'weekly')).flat(),
     // Map, podcast (search & compare excluded — noindex pages)

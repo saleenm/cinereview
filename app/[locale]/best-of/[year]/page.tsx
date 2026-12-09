@@ -13,7 +13,7 @@ import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
 interface Props { params: Promise<{ locale: string; year: string }> }
 
 export async function generateStaticParams() {
-  const years = getAvailableYears()
+  const years = (await getAvailableYears())
   return ['ar', 'en'].flatMap((locale) => years.map((year) => ({ locale, year: String(year) })))
 }
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, year } = await params
   const t = await getTranslations('bestOf')
   const title = `${t('title')} ${year}`
-  const movies = getMoviesByYear(parseInt(year))
+  const movies = (await getMoviesByYear(parseInt(year)))
   const topPoster = movies[0]?.backdrop_url || movies[0]?.poster_url
   return {
     title,
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-function BestOfJsonLd({ year, movies, locale }: { year: string; movies: ReturnType<typeof getMoviesByYear>; locale: string }) {
+function BestOfJsonLd({ year, movies, locale }: { year: string; movies: Awaited<ReturnType<typeof getMoviesByYear>>; locale: string }) {
   const isAr = locale === 'ar'
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -61,13 +61,13 @@ export default async function BestOfYearPage({ params }: Props) {
   const yearNum = parseInt(year)
   if (isNaN(yearNum)) notFound()
 
-  const movies = getMoviesByYear(yearNum)
+  const movies = (await getMoviesByYear(yearNum))
   if (movies.length === 0) notFound()
   const t = await getTranslations('bestOf')
   const tm = await getTranslations('movie')
   const isRTL = locale === 'ar'
 
-  const allYears = getAvailableYears()
+  const allYears = (await getAvailableYears())
   const currentIndex = allYears.indexOf(yearNum)
   const prevYear = allYears[currentIndex + 1]
   const nextYear = allYears[currentIndex - 1]

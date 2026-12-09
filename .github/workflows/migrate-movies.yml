@@ -1,0 +1,35 @@
+name: Migrate Movies to Supabase (one-time)
+
+# Copies every movie from scripts/legacy-movies.ts (or that file in an older
+# commit) into the Supabase `movies` table. Safe to re-run (upsert on slug).
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Commit/branch that still contains the legacy movies file'
+        required: false
+        default: ''
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Get legacy movies file
+        run: |
+          if [ -n "${{ inputs.ref }}" ]; then
+            git show "${{ inputs.ref }}:lib/movies.ts" > /tmp/legacy-movies.ts 2>/dev/null \
+              || git show "${{ inputs.ref }}:scripts/legacy-movies.ts" > /tmp/legacy-movies.ts
+          else
+            cp scripts/legacy-movies.ts /tmp/legacy-movies.ts
+          fi
+      - name: Migrate
+        run: node scripts/migrate-movies-to-supabase.mjs /tmp/legacy-movies.ts
+        env:
+          MOVIES_DB_URL: https://myhshtzwdctyarmjkcwy.supabase.co
+          MOVIES_DB_SERVICE_ROLE_KEY: ${{ secrets.MOVIES_DB_SERVICE_ROLE_KEY }}

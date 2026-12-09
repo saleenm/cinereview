@@ -13,7 +13,7 @@ import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
 interface Props { params: Promise<{ locale: string; slug: string }> }
 
 export async function generateStaticParams() {
-  const directors = getAllDirectors()
+  const directors = (await getAllDirectors())
   return ['ar', 'en'].flatMap((locale) =>
     directors.map((d) => ({ locale, slug: d.slug }))
   )
@@ -24,7 +24,7 @@ const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
-  const director = getDirectorBySlug(slug)
+  const director = (await getDirectorBySlug(slug))
   if (!director) return {}
   const name = locale === 'ar' ? director.name_ar : director.name
   const title = `${name} — ${director.movies.length} ${locale === 'ar' ? 'فيلم' : 'Films'} | CineReview`
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-function DirectorJsonLd({ director, locale }: { director: ReturnType<typeof getDirectorBySlug>; locale: string }) {
+function DirectorJsonLd({ director, locale }: { director: Awaited<ReturnType<typeof getDirectorBySlug>>; locale: string }) {
   if (!director) return null
   const name = locale === 'ar' ? director.name_ar : director.name
   const jsonLd = {
@@ -65,7 +65,7 @@ function DirectorJsonLd({ director, locale }: { director: ReturnType<typeof getD
 
 export default async function DirectorPage({ params }: Props) {
   const { locale, slug } = await params
-  const director = getDirectorBySlug(slug)
+  const director = (await getDirectorBySlug(slug))
   if (!director) notFound()
 
   const t = await getTranslations('directorPage')

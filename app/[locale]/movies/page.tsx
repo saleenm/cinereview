@@ -14,7 +14,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const { locale } = await params
   const sp = await searchParams
   const isAr = locale === 'ar'
-  const top = getMovies({ sort: 'rating', limit: 1 })[0]
+  const top = (await getMovies({ sort: 'rating', limit: 1 }))[0]
   const ogImage = top?.backdrop_url || `${BASE}/logos/icon-512.png`
   const title = isAr ? 'جميع الأفلام | سينيريفيو' : 'All Movies | CineReview'
   const description = isAr ? 'تصفّح 1000+ فيلم مع فلاتر النوع والتقييم والعقد الزمني' : 'Browse 1000+ movies with genre, rating, and decade filters'
@@ -61,13 +61,13 @@ export default async function MoviesPage({ params, searchParams }: Props) {
   const activeLang   = qLang   || 'all'
   const activePage   = Math.max(1, parseInt(qPage || '1'))
 
-  const allFiltered = getMovies({
+  const allFiltered = (await getMovies({
     genre:     activeGenre  !== 'all' ? activeGenre  : undefined,
     sort:      activeSort,
     decade:    activeDecade !== 'all' ? activeDecade : undefined,
     minRating: activeRating !== 'all' ? parseFloat(activeRating) : undefined,
     language:  activeLang   !== 'all' ? activeLang   : undefined,
-  })
+  }))
   const totalPages = Math.ceil(allFiltered.length / PER_PAGE)
   const movies = allFiltered.slice((activePage - 1) * PER_PAGE, activePage * PER_PAGE)
 

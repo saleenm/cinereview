@@ -1,4 +1,4 @@
-import { MOVIES } from './movies'
+import { getCatalog } from './movies'
 import type { Movie } from './types'
 
 export interface Collection {
@@ -102,10 +102,10 @@ export const COLLECTIONS: Collection[] = [
   },
 ]
 
-export function getCollectionMovies(slug: string): Movie[] {
+export async function getCollectionMovies(slug: string): Promise<Movie[]> {
   const col = COLLECTIONS.find((c) => c.slug === slug)
   if (!col) return []
-  return MOVIES.filter(col.filter).sort((a, b) => b.rating_overall - a.rating_overall)
+  return (await getCatalog()).filter(col.filter).sort((a, b) => b.rating_overall - a.rating_overall)
 }
 
 export function getCollectionBySlug(slug: string): Collection | undefined {

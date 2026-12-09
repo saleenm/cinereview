@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { createClient } from '@supabase/supabase-js'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -84,6 +83,7 @@ export async function POST(req: NextRequest) {
 
   // Send welcome email
   const template = WELCOME[locale] || WELCOME.en
+  const resend = new Resend(process.env.RESEND_API_KEY)
   await resend.emails.send({
     from: 'CineReview <onboarding@resend.dev>',
     to: email,

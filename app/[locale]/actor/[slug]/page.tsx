@@ -13,7 +13,7 @@ import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
 interface Props { params: Promise<{ locale: string; slug: string }> }
 
 export async function generateStaticParams() {
-  const actors = getAllActors()
+  const actors = (await getAllActors())
   return LOCALES.flatMap((locale) =>
     actors.map((a) => ({ locale, slug: a.slug }))
   )
@@ -21,7 +21,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
-  const actor = getActorBySlug(slug)
+  const actor = (await getActorBySlug(slug))
   if (!actor) return {}
   const BASE = 'https://cinereview-mu.vercel.app'
   const title = `${actor.name} — ${actor.movies.length} Films`
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-function ActorJsonLd({ actor, locale }: { actor: ReturnType<typeof getActorBySlug>; locale: string }) {
+function ActorJsonLd({ actor, locale }: { actor: Awaited<ReturnType<typeof getActorBySlug>>; locale: string }) {
   if (!actor) return null
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -59,7 +59,7 @@ function ActorJsonLd({ actor, locale }: { actor: ReturnType<typeof getActorBySlu
 
 export default async function ActorPage({ params }: Props) {
   const { locale, slug } = await params
-  const actor = getActorBySlug(slug)
+  const actor = (await getActorBySlug(slug))
   if (!actor) notFound()
 
   const isRTL = locale === 'ar'

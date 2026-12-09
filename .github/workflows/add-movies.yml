@@ -30,6 +30,7 @@ jobs:
         run: node scripts/auto-add-movies.mjs 50
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          MOVIES_DB_SERVICE_ROLE_KEY: ${{ secrets.MOVIES_DB_SERVICE_ROLE_KEY }}
 
       - name: Commit and push changes
         env:
@@ -38,12 +39,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}
-          git add lib/movies.ts scripts/added-movies.json
+          git add scripts/added-movies.json
           if git diff --staged --quiet; then
-            echo "⏭️ لا أفلام جديدة للإضافة"
+            echo "⏭️ لا تغييرات في ملف التتبع"
           else
-            git commit -m "🎬 auto: add movies [$(date +'%Y-%m-%d')]"
+            git commit -m "🎬 auto: movies tracker [$(date +'%Y-%m-%d')] [skip ci]"
             git push
           fi
 
-      # Vercel auto-deploys via GitHub integration — no manual deploy needed
+      # الأفلام تُحفظ مباشرة في Supabase — الموقع يعرضها بعد تحديث الكاش (ساعة) بدون إعادة نشر

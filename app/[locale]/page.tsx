@@ -27,7 +27,7 @@ const BASE = 'https://cinereview-mu.vercel.app'
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const isAr = locale === 'ar'
-  const topMovie = getMovies({ sort: 'rating', limit: 1 })[0]
+  const topMovie = (await getMovies({ sort: 'rating', limit: 1 }))[0]
   const ogImage = topMovie?.backdrop_url || topMovie?.poster_url || `${BASE}/logos/icon-512.png`
   const title = isAr ? 'سينيريفيو — اكتشف عوالم السينما' : 'CineReview — Discover the World of Cinema'
   const description = isAr
@@ -101,10 +101,10 @@ export default async function HomePage({ params }: Props) {
   const tg = await getTranslations('genres')
   const tb = await getTranslations('blog')
 
-  const movieOfDay   = getMovieOfTheDay()
-  const allMovies    = getMovies()
-  const featured     = getMovies({ featured: true, limit: 8 })
-  const topRated     = getMovies({ sort: 'rating', limit: 8 })
+  const movieOfDay   = (await getMovieOfTheDay())
+  const allMovies    = (await getMovies())
+  const featured     = (await getMovies({ featured: true, limit: 8 }))
+  const topRated     = (await getMovies({ sort: 'rating', limit: 8 }))
   const latestMovies = allMovies.slice(-24).reverse()
   const latestPosts  = getRecentPosts(3)
   const movieCount   = allMovies.length
@@ -113,15 +113,15 @@ export default async function HomePage({ params }: Props) {
   /* Top-5 for cinematic grid (prefer featured, fallback to top-rated) */
   const gridMovies = featured.length >= 5 ? featured.slice(0, 5) : topRated.slice(0, 5)
 
-  const genreRows = [
+  const genreRows = (await Promise.all([
     { genre: 'action',    emoji: '💥' },
     { genre: 'drama',     emoji: '🎭' },
     { genre: 'thriller',  emoji: '😨' },
     { genre: 'animation', emoji: '🎨' },
-  ].map(({ genre, emoji }) => ({
+  ].map(async ({ genre, emoji }) => ({
     genre, emoji,
-    movies: getMovies({ genre: genre as any, sort: 'rating', limit: 8 }),
-  })).filter(r => r.movies.length >= 4)
+    movies: await getMovies({ genre: genre as any, sort: 'rating', limit: 8 }),
+  })))).filter(r => r.movies.length >= 4)
 
   const stats = [
     { num: movieCount,   label: isRTL ? 'فيلم في القاعدة'  : 'Movies',    suffix: '+' },
@@ -533,7 +533,7 @@ export default async function HomePage({ params }: Props) {
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-3 gsap-genre-grid">
               {GENRE_KEYS.map((g) => {
-                const count = getMovies({ genre: g }).length
+                const count = allMovies.filter((m) => m.genres.includes(g)).length
                 return (
                   <Link key={g} href={`/${locale}/genre/${g}`}
                     className={`group flex flex-col items-center gap-2 p-4 rounded-xl border transition-all hover:scale-105 hover:shadow-lg shine-card ${GENRE_COLORS[g]}`}>

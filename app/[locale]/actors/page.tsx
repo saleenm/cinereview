@@ -41,7 +41,7 @@ const SUBTITLE: Record<string, string> = {
 
 export default async function ActorsPage({ params }: Props) {
   const { locale } = await params
-  const actors = getAllActors()
+  const actors = (await getAllActors())
   const sorted = actors.sort((a, b) => b.movies.length - a.movies.length).slice(0, 100)
   const title = TITLE[locale] || 'Actors'
 

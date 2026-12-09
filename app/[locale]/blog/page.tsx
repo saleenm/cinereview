@@ -51,7 +51,7 @@ export default async function BlogPage({ params }: Props) {
   const postOfDay = getPostOfDay()
   const postOfDayData = getPostData(postOfDay, locale)
 
-  const allPosts = getAllBlogPosts()
+  const allPosts = (await getAllBlogPosts())
   const otherPosts = allPosts.filter((p) => p.slug !== postOfDay.slug)
   const categories = [...new Set(allPosts.map((p) => getPostData(p, locale).category))]
 

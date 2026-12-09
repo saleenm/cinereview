@@ -23,7 +23,7 @@ const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
-  const movie = getMovieOfTheDay()
+  const movie = (await getMovieOfTheDay())
   const t = await getTranslations('movieOfDay')
   const title = `${t('title')} — ${locale === 'ar' ? movie.title_ar : movie.title}`
   const description = t('subtitle')
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MovieOfDayPage({ params }: Props) {
   const { locale } = await params
-  const movie = getMovieOfTheDay()
+  const movie = (await getMovieOfTheDay())
   const t = await getTranslations('movieOfDay')
   const tm = await getTranslations('movie')
   const tg = await getTranslations('genres')
@@ -52,7 +52,7 @@ export default async function MovieOfDayPage({ params }: Props) {
   const description = getMovieDescription(movie, locale)
 
   // Previous 6 films of the day (days -1 to -6)
-  const allMovies = getMovies()
+  const allMovies = (await getMovies())
   const now = new Date()
   const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000)
   const pastFilms = Array.from({ length: 6 }, (_, i) => {

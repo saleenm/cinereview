@@ -9,11 +9,13 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { restClient } from './lib/movie-rows.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(__dirname, '..')
 const BLOG_FILE = path.join(ROOT, 'lib', 'blog.ts')
-const MOVIES_FILE = path.join(ROOT, 'lib', 'movies.ts')
+// Public read-only key of the cinereview Supabase project
+const DEFAULT_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15aHNodHp3ZGN0eWFybWprY3d5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0NDU1NzQsImV4cCI6MjEwMzAyMTU3NH0.FU8_7sEyDe-nMC_7ai86TIXE-2V1bX-MDkN_K28RkeY'
 
 // ── Load env ──────────────────────────────────────────────────────────────────
 function loadEnv() {
@@ -72,39 +74,23 @@ function getExistingBlogSlugs() {
   return slugs
 }
 
-// ── Parse movies from movies.ts ───────────────────────────────────────────────
-function getMovies() {
-  const src = fs.readFileSync(MOVIES_FILE, 'utf8')
-  const movies = []
-
-  // Find each movie block between { id: '...' and the closing },
-  const blockPattern = /\{\s*id:\s*'[^']+',[\s\S]*?\},(?=\s*\{|\s*\n\])/g
-
-  function getField(block, field) {
-    const m = block.match(new RegExp(`${field}:\\s*'([^']*)'`))
-    return m ? m[1] : ''
-  }
-  function getNumField(block, field) {
-    const m = block.match(new RegExp(`${field}:\\s*([\\d.]+)`))
-    return m ? parseFloat(m[1]) : 0
-  }
-
-  for (const m of src.matchAll(blockPattern)) {
-    const block = m[0]
-    const slug = getField(block, 'slug')
-    if (!slug) continue
-    movies.push({
-      slug,
-      title: getField(block, 'title'),
-      title_ar: getField(block, 'title_ar'),
-      year: getNumField(block, 'year'),
-      director: getField(block, 'director'),
-      rating: getNumField(block, 'rating_overall'),
-      poster_url: getField(block, 'poster_url'),
-      backdrop_url: getField(block, 'backdrop_url'),
-    })
-  }
-  return movies
+// ── Load movies from the Supabase movies table ───────────────────────────────
+async function getMovies() {
+  const db = restClient(
+    process.env.MOVIES_DB_URL || 'https://myhshtzwdctyarmjkcwy.supabase.co',
+    process.env.MOVIES_DB_SERVICE_ROLE_KEY || process.env.MOVIES_DB_ANON_KEY || DEFAULT_ANON_KEY
+  )
+  const rows = await db.selectAll('card')
+  return rows.map(({ card: m }) => ({
+    slug: m.slug,
+    title: m.title,
+    title_ar: m.title_ar,
+    year: m.year,
+    director: m.director,
+    rating: m.rating_overall,
+    poster_url: m.poster_url,
+    backdrop_url: m.backdrop_url,
+  }))
 }
 
 // High-profile blockbusters that major sites (IMDb, RT, Letterboxd) dominate.
@@ -398,7 +384,7 @@ async function main() {
   console.log('='.repeat(50))
 
   const existingSlugs = getExistingBlogSlugs()
-  const movies = getMovies()
+  const movies = await getMovies()
   console.log(`🎬 أفلام متاحة: ${movies.length}`)
   console.log(`📚 مقالات موجودة: ${existingSlugs.size}`)
 

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const col = getCollectionBySlug(slug)
   if (!col) return {}
   const d = col.i18n[locale] || col.i18n.en
-  const movies = getCollectionMovies(slug)
+  const movies = (await getCollectionMovies(slug))
   return {
     title: d.title,
     description: d.description,
@@ -40,7 +40,7 @@ export default async function CollectionPage({ params }: Props) {
   const col = getCollectionBySlug(slug)
   if (!col) notFound()
 
-  const movies = getCollectionMovies(slug)
+  const movies = (await getCollectionMovies(slug))
   const d = col.i18n[locale] || col.i18n.en
   const isRTL = locale === 'ar'
   const avg = movies.length

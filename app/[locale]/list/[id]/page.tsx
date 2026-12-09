@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { getMovieList } from '@/lib/supabase'
-import { getMovieBySlug } from '@/lib/movies'
+import { getMoviesBySlugs } from '@/lib/movies'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import type { Metadata } from 'next'
@@ -29,7 +29,7 @@ export default async function ListViewPage({ params }: Props) {
   const list = await getMovieList(id)
   if (!list) notFound()
 
-  const movies = list.slugs.map(slug => getMovieBySlug(slug)).filter(Boolean)
+  const movies = await getMoviesBySlugs(list.slugs)
   const isRTL = locale === 'ar'
   const shareUrl = `https://cinereview.vercel.app/${locale}/list/${id}`
 

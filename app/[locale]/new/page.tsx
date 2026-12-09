@@ -53,7 +53,7 @@ export default async function NewMoviesPage({ params }: Props) {
   const ui = UI[locale] || UI.en
 
   // Recently added = last N movies pushed to the array (reversed)
-  const movies = getMovies({ sort: 'recent', limit: 60 })
+  const movies = (await getMovies({ sort: 'recent', limit: 60 }))
 
   return (
     <>

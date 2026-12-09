@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-function GenreTopJsonLd({ genre, movies, locale }: { genre: string; movies: ReturnType<typeof getMovies>; locale: string }) {
+function GenreTopJsonLd({ genre, movies, locale }: { genre: string; movies: Awaited<ReturnType<typeof getMovies>>; locale: string }) {
   const isAr = locale === 'ar'
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -59,7 +59,7 @@ export default async function GenreTopPage({ params }: Props) {
   if (!GENRE_KEYS.includes(genre as Genre)) notFound()
 
   const genreKey = genre as Genre
-  const movies = getMovies({ genre, sort: 'rating' })
+  const movies = (await getMovies({ genre, sort: 'rating' }))
 
   const t = await getTranslations('home')
   const tg = await getTranslations('genres')

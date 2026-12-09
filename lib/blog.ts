@@ -1,4 +1,5 @@
-import { MOVIES } from './movies'
+import type { Movie } from './types'
+import { getCatalog } from './movies'
 import { MANUAL_BLOG_POSTS } from './blog-manual'
 export type { Locale, BlogPost } from './blog-types'
 import type { Locale, BlogPost } from './blog-types'
@@ -6853,7 +6854,7 @@ const FILMS_CAT: Record<Locale, string> = {
   tr: 'Yönetmenler', de: 'Regisseure', ja: '監督', pt: 'Diretores'
 }
 
-function generateGenrePosts(): BlogPost[] {
+function generateGenrePosts(MOVIES: Movie[]): BlogPost[] {
   const genres = Object.keys(GENRE_NAMES)
   const posts: BlogPost[] = []
 
@@ -6890,7 +6891,7 @@ function generateGenrePosts(): BlogPost[] {
   return posts
 }
 
-function generateDirectorPosts(): BlogPost[] {
+function generateDirectorPosts(MOVIES: Movie[]): BlogPost[] {
   // Group movies by director
   const directorMap = new Map<string, typeof MOVIES>()
   for (const movie of MOVIES) {
@@ -6930,16 +6931,18 @@ function generateDirectorPosts(): BlogPost[] {
   return posts
 }
 
-let _autoPosts: BlogPost[] | null = null
+let _autoPosts: { source: Movie[]; posts: BlogPost[] } | null = null
 
-function getAutoBlogPosts(): BlogPost[] {
-  if (_autoPosts) return _autoPosts
-  _autoPosts = [...generateGenrePosts(), ...generateDirectorPosts()]
-  return _autoPosts
+async function getAutoBlogPosts(): Promise<BlogPost[]> {
+  const catalog = await getCatalog()
+  if (_autoPosts?.source !== catalog) {
+    _autoPosts = { source: catalog, posts: [...generateGenrePosts(catalog), ...generateDirectorPosts(catalog)] }
+  }
+  return _autoPosts.posts
 }
 
-export function getAllBlogPosts(): BlogPost[] {
-  return [...MANUAL_BLOG_POSTS, ...BLOG_POSTS, ...getAutoBlogPosts()]
+export async function getAllBlogPosts(): Promise<BlogPost[]> {
+  return [...MANUAL_BLOG_POSTS, ...BLOG_POSTS, ...(await getAutoBlogPosts())]
 }
 
 export function getPostOfDay(): BlogPost {
@@ -6951,8 +6954,8 @@ export function getRecentPosts(limit: number = 6): BlogPost[] {
   return BLOG_POSTS.slice(0, limit)
 }
 
-export function getPostBySlug(slug: string): BlogPost | undefined {
-  return getAllBlogPosts().find((p) => p.slug === slug)
+export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
+  return (await getAllBlogPosts()).find((p) => p.slug === slug)
 }
 
 export function getPostData(post: BlogPost, locale: string) {

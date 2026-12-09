@@ -17,7 +17,7 @@ interface Props { params: Promise<{ locale: string; slug: string }> }
 // Pre-render ar + en only. Other locales have duplicate English content
 // (the auto-blog agent only writes ar + en); canonical points to en for non-ar locales.
 export async function generateStaticParams() {
-  const allPosts = getAllBlogPosts()
+  const allPosts = (await getAllBlogPosts())
   return ['ar', 'en'].flatMap((locale) =>
     allPosts.map((p) => ({ locale, slug: p.slug }))
   )
@@ -25,7 +25,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
-  const post = getPostBySlug(slug)
+  const post = (await getPostBySlug(slug))
   if (!post) return {}
   const d = getPostData(post, locale)
   const BASE = 'https://cinereview-mu.vercel.app'
@@ -88,7 +88,7 @@ function renderMarkdown(md: string): string {
     .join('\n')
 }
 
-function ArticleJsonLd({ post, d, locale, slug }: { post: NonNullable<ReturnType<typeof getPostBySlug>>; d: { title: string; description: string }; locale: string; slug: string }) {
+function ArticleJsonLd({ post, d, locale, slug }: { post: NonNullable<Awaited<ReturnType<typeof getPostBySlug>>>; d: { title: string; description: string }; locale: string; slug: string }) {
   const BASE = 'https://cinereview-mu.vercel.app'
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -108,17 +108,17 @@ function ArticleJsonLd({ post, d, locale, slug }: { post: NonNullable<ReturnType
 
 export default async function BlogPostPage({ params }: Props) {
   const { locale, slug } = await params
-  const post = getPostBySlug(slug)
+  const post = (await getPostBySlug(slug))
   if (!post) notFound()
 
   const t = await getTranslations('blog')
   const d = getPostData(post, locale)
   const isRTL = locale === 'ar'
 
-  const relatedMovie = post.movieSlug ? getMovieBySlug(post.movieSlug) : null
+  const relatedMovie = post.movieSlug ? (await getMovieBySlug(post.movieSlug)) : null
 
   // Other posts for "more articles"
-  const morePosts = getAllBlogPosts().filter((p) => p.slug !== slug).slice(0, 3)
+  const morePosts = (await getAllBlogPosts()).filter((p) => p.slug !== slug).slice(0, 3)
 
   // Inject in-article ads every 3 paragraphs
   function injectAds(html: string): string {

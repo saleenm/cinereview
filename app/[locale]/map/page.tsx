@@ -78,7 +78,7 @@ const REGIONS: Record<string, { label: string; label_ar: string }> = {
 export default async function MapPage({ params }: Props) {
   const { locale } = await params
   const isRTL = locale === 'ar'
-  const movies = getMovies()
+  const movies = (await getMovies())
 
   // Group by normalized language
   const byLang: Record<string, typeof movies> = {}
