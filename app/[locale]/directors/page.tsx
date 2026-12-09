@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Metadata } from 'next'
@@ -7,14 +7,16 @@ import Footer from '@/components/Footer'
 import AdUnit from '@/components/AdUnit'
 import { getAllDirectors } from '@/lib/movies'
 import { LOCALES } from '@/lib/types'
+import { SITE_URL } from '@/lib/site'
 
-const BASE = 'https://cinereview-mu.vercel.app'
+const BASE = SITE_URL
 const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
 
 interface Props { params: Promise<{ locale: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const t = await getTranslations('directorPage')
   const title = t('directorsTitle')
   const description = t('directorsSubtitle')
@@ -35,6 +37,7 @@ export function generateStaticParams() {
 
 export default async function DirectorsPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const t = await getTranslations('directorPage')
   const isRTL = locale === 'ar'
   const directors = (await getAllDirectors())

@@ -108,16 +108,23 @@ export interface Director {
   movies: Movie[]
 }
 
+let directorsMemo: { source: Movie[]; value: Director[] } | null = null
+
 export async function getAllDirectors(): Promise<Director[]> {
+  const catalog = await getCatalog()
+  if (directorsMemo?.source === catalog) return directorsMemo.value
   const map = new Map<string, Director>()
-  for (const movie of await getCatalog()) {
-    const slug = slugifyName(movie.director)
+  for (const movie of catalog) {
+    const slug = slugifyName(movie.director || '')
+    if (!slug) continue
     if (!map.has(slug)) {
       map.set(slug, { slug, name: movie.director, name_ar: movie.director_ar, movies: [] })
     }
     map.get(slug)!.movies.push(movie)
   }
-  return Array.from(map.values()).sort((a, b) => b.movies.length - a.movies.length)
+  const value = Array.from(map.values()).sort((a, b) => b.movies.length - a.movies.length)
+  directorsMemo = { source: catalog, value }
+  return value
 }
 
 export async function getDirectorBySlug(slug: string): Promise<Director | undefined> {
@@ -140,21 +147,28 @@ export interface Actor {
   movies: Movie[]
 }
 
+let actorsMemo: { source: Movie[]; value: Actor[] } | null = null
+
 export async function getAllActors(): Promise<Actor[]> {
+  const catalog = await getCatalog()
+  if (actorsMemo?.source === catalog) return actorsMemo.value
   const map = new Map<string, Actor>()
-  for (const movie of await getCatalog()) {
+  for (const movie of catalog) {
     for (const name of movie.cast || []) {
       if (!name) continue
       const slug = slugifyName(name)
+      if (!slug) continue
       if (!map.has(slug)) {
         map.set(slug, { slug, name, movies: [] })
       }
       map.get(slug)!.movies.push(movie)
     }
   }
-  return Array.from(map.values())
+  const value = Array.from(map.values())
     .filter((a) => a.movies.length >= 2)
     .sort((a, b) => b.movies.length - a.movies.length)
+  actorsMemo = { source: catalog, value }
+  return value
 }
 
 export async function getActorBySlug(slug: string): Promise<Actor | undefined> {

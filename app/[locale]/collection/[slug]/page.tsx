@@ -8,6 +8,8 @@ import Footer from '@/components/Footer'
 import MovieCard from '@/components/MovieCard'
 import AdUnit from '@/components/AdUnit'
 import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
+import { SITE_URL, localizedAlternates } from '@/lib/site'
+import { setRequestLocale } from 'next-intl/server'
 
 interface Props { params: Promise<{ locale: string; slug: string }> }
 
@@ -19,6 +21,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
+  setRequestLocale(locale)
   const col = getCollectionBySlug(slug)
   if (!col) return {}
   const d = col.i18n[locale] || col.i18n.en
@@ -26,6 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: d.title,
     description: d.description,
+    alternates: localizedAlternates(locale, `/collection/${slug}`),
     openGraph: {
       title: d.title,
       description: d.description,
@@ -37,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CollectionPage({ params }: Props) {
   const { locale, slug } = await params
+  setRequestLocale(locale)
   const col = getCollectionBySlug(slug)
   if (!col) notFound()
 
@@ -59,7 +64,7 @@ export default async function CollectionPage({ params }: Props) {
       item: {
         '@type': 'Movie',
         name: isRTL ? m.title_ar : m.title,
-        url: `https://cinereview-mu.vercel.app/${locale}/movies/${m.slug}`,
+        url: `${SITE_URL}/${locale}/movies/${m.slug}`,
         aggregateRating: { '@type': 'AggregateRating', ratingValue: m.rating_overall, bestRating: 10 },
       },
     })),
@@ -69,8 +74,8 @@ export default async function CollectionPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <BreadcrumbJsonLd crumbs={[
-        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `https://cinereview-mu.vercel.app/${locale}` },
-        { name: d.title, url: `https://cinereview-mu.vercel.app/${locale}/collection/${slug}` },
+        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
+        { name: d.title, url: `${SITE_URL}/${locale}/collection/${slug}` },
       ]} />
       <Header locale={locale} />
       <main style={{ background: '#030712' }}>

@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { LOCALES } from '@/lib/types'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import { SITE_URL, SITE_HOST, CONTACT_EMAIL } from '@/lib/site'
+import { setRequestLocale } from 'next-intl/server'
 
 interface Props { params: Promise<{ locale: string }> }
 
@@ -12,13 +14,14 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const isAr = locale === 'ar'
   return {
     title: isAr ? 'سياسة الخصوصية | سينيريفيو' : 'Privacy Policy | CineReview',
     description: isAr
       ? 'سياسة الخصوصية لموقع سينيريفيو — كيفية جمع واستخدام البيانات'
       : 'CineReview Privacy Policy — how we collect and use data',
-    alternates: { canonical: `https://cinereview-mu.vercel.app/${locale}/privacy` },
+    alternates: { canonical: `${SITE_URL}/${locale}/privacy` },
   }
 }
 
@@ -26,6 +29,7 @@ const LAST_UPDATED = '2026-06-01'
 
 export default async function PrivacyPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const isAr = locale === 'ar'
 
   return (
@@ -48,7 +52,7 @@ export default async function PrivacyPage({ params }: Props) {
           {isAr ? (
             <>
               <Section title="مقدمة">
-                موقع سينيريفيو (<strong>cinereview-mu.vercel.app</strong>) يهتم بخصوصية زواره. توضح هذه الصفحة كيفية جمع واستخدام وحماية معلوماتك الشخصية عند استخدام موقعنا.
+                موقع سينيريفيو (<strong>{SITE_HOST}</strong>) يهتم بخصوصية زواره. توضح هذه الصفحة كيفية جمع واستخدام وحماية معلوماتك الشخصية عند استخدام موقعنا.
               </Section>
 
               <Section title="المعلومات التي نجمعها">
@@ -77,17 +81,17 @@ export default async function PrivacyPage({ params }: Props) {
               </Section>
 
               <Section title="حقوقك">
-                يحق لك طلب حذف بياناتك الشخصية في أي وقت. تواصل معنا على: <strong>contact@cinereview-mu.vercel.app</strong>
+                يحق لك طلب حذف بياناتك الشخصية في أي وقت. تواصل معنا على: <strong>{CONTACT_EMAIL}</strong>
               </Section>
 
               <Section title="التواصل">
-                لأي استفسارات تتعلق بالخصوصية، راسلنا على: <strong>contact@cinereview-mu.vercel.app</strong>
+                لأي استفسارات تتعلق بالخصوصية، راسلنا على: <strong>{CONTACT_EMAIL}</strong>
               </Section>
             </>
           ) : (
             <>
               <Section title="Introduction">
-                CineReview (<strong>cinereview-mu.vercel.app</strong>) values your privacy. This page explains how we collect, use, and protect your personal information when you use our website.
+                CineReview (<strong>{SITE_HOST}</strong>) values your privacy. This page explains how we collect, use, and protect your personal information when you use our website.
               </Section>
 
               <Section title="Information We Collect">
@@ -116,11 +120,11 @@ export default async function PrivacyPage({ params }: Props) {
               </Section>
 
               <Section title="Your Rights">
-                You may request deletion of your personal data at any time. Contact us at: <strong>contact@cinereview-mu.vercel.app</strong>
+                You may request deletion of your personal data at any time. Contact us at: <strong>{CONTACT_EMAIL}</strong>
               </Section>
 
               <Section title="Contact">
-                For privacy-related inquiries, email us at: <strong>contact@cinereview-mu.vercel.app</strong>
+                For privacy-related inquiries, email us at: <strong>{CONTACT_EMAIL}</strong>
               </Section>
             </>
           )}

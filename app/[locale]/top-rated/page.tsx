@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Metadata } from 'next'
@@ -9,8 +9,9 @@ import { getMovies } from '@/lib/movies'
 import { GENRE_ICONS, GENRE_COLORS, LOCALES } from '@/lib/types'
 import AdUnit from '@/components/AdUnit'
 import VPNBanner from '@/components/VPNBanner'
+import { SITE_URL } from '@/lib/site'
 
-const BASE = 'https://cinereview-mu.vercel.app'
+const BASE = SITE_URL
 const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
 
 interface Props { params: Promise<{ locale: string }> }
@@ -21,6 +22,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const isAr = locale === 'ar'
   const title = isAr ? 'أفضل الأفلام تقييماً | سينيريفيو' : 'Top Rated Movies | CineReview'
   const description = isAr
@@ -42,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TopRatedPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const t = await getTranslations('topRated')
   const tm = await getTranslations('movie')
   const tg = await getTranslations('genres')
@@ -56,7 +59,7 @@ export default async function TopRatedPage({ params }: Props) {
     return { bg: 'rgba(31,41,55,0.8)', color: '#6b7280', size: 'text-sm' }
   }
 
-  const BASE = 'https://cinereview-mu.vercel.app'
+  const BASE = SITE_URL
   const topRatedSchema = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',

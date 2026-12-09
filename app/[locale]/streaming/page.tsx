@@ -6,6 +6,8 @@ import { STREAMING_PLATFORMS, VPN_OFFERS } from '@/lib/affiliates'
 import { LOCALES } from '@/lib/types'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { SITE_URL } from '@/lib/site'
+import { setRequestLocale } from 'next-intl/server'
 
 interface Props { params: Promise<{ locale: string }> }
 
@@ -69,16 +71,18 @@ const PLATFORM_EXTRAS: Record<string, { badge?: string; type: string; highlight?
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const m = META[locale] || META.en
   return {
     title: m.title,
     description: m.description,
-    alternates: { canonical: `https://cinereview-mu.vercel.app/${locale}/streaming` },
+    alternates: { canonical: `${SITE_URL}/${locale}/streaming` },
   }
 }
 
 export default async function StreamingPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const ui = UI[locale] || UI.en
   const isRTL = locale === 'ar'
 

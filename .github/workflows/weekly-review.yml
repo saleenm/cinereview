@@ -36,20 +36,12 @@ jobs:
           echo "=== Security audit ==="
           npm audit --audit-level=high || true
 
-      - name: Count movies and blog posts
+      - name: Count movies
         run: |
-          MOVIES=$(grep -c "slug:" lib/movies.ts 2>/dev/null || echo "0")
-          BLOGS=$(grep -c "slug:" lib/blog.ts 2>/dev/null || echo "0")
-          echo "📽️  Movies in lib/movies.ts: $MOVIES"
-          echo "📝 Blog posts in lib/blog.ts: $BLOGS"
-
-      - name: Check Vercel deployment status
-        run: |
-          echo "=== Recent Vercel deployments ==="
-          npx vercel ls --token=${{ secrets.VERCEL_TOKEN }} 2>/dev/null | head -5 || echo "Vercel check skipped"
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          KEY=$(grep -o "DEFAULT_ANON_KEY = '[^']*'" scripts/auto-blog.mjs | cut -d"'" -f2)
+          URL="https://myhshtzwdctyarmjkcwy.supabase.co/rest/v1/movies?select=id"
+          COUNT=$(curl -s -I -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Prefer: count=exact" -H "Range: 0-0" "$URL" | grep -i content-range | sed 's/.*\///' | tr -d '\r')
+          echo "📽️  Movies in Supabase: ${COUNT:-unknown}"
         continue-on-error: true
 
       - name: Weekly summary report

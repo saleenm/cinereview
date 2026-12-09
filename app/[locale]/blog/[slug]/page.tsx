@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { getAllBlogPosts, getPostBySlug, getPostData } from '@/lib/blog'
 import { getMovieBySlug } from '@/lib/movies'
 import { LOCALES } from '@/lib/types'
@@ -11,6 +11,7 @@ import Footer from '@/components/Footer'
 import AdUnit from '@/components/AdUnit'
 import BlogImage from '@/components/BlogImage'
 import NewsletterForm from '@/components/NewsletterForm'
+import { SITE_URL } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string; slug: string }> }
 
@@ -25,10 +26,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
+  setRequestLocale(locale)
   const post = (await getPostBySlug(slug))
   if (!post) return {}
   const d = getPostData(post, locale)
-  const BASE = 'https://cinereview-mu.vercel.app'
+  const BASE = SITE_URL
   // For non-ar/en locales the content is English — canonical points to /en/ to prevent duplicate indexing.
   // Also noindex auto-generated thin-content posts (genre lists, director lists).
   const canonicalLocale = locale === 'ar' ? 'ar' : 'en'
@@ -89,7 +91,7 @@ function renderMarkdown(md: string): string {
 }
 
 function ArticleJsonLd({ post, d, locale, slug }: { post: NonNullable<Awaited<ReturnType<typeof getPostBySlug>>>; d: { title: string; description: string }; locale: string; slug: string }) {
-  const BASE = 'https://cinereview-mu.vercel.app'
+  const BASE = SITE_URL
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -108,6 +110,7 @@ function ArticleJsonLd({ post, d, locale, slug }: { post: NonNullable<Awaited<Re
 
 export default async function BlogPostPage({ params }: Props) {
   const { locale, slug } = await params
+  setRequestLocale(locale)
   const post = (await getPostBySlug(slug))
   if (!post) notFound()
 
@@ -201,13 +204,13 @@ export default async function BlogPostPage({ params }: Props) {
               <div className="mt-6 flex items-center gap-3">
                 <span className="text-gray-500 text-sm">{t('share')}:</span>
                 <a
-                  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(d.title)}&url=${encodeURIComponent(`https://cinereview-mu.vercel.app/${locale}/blog/${slug}`)}`}
+                  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(d.title)}&url=${encodeURIComponent(`${SITE_URL}/${locale}/blog/${slug}`)}`}
                   target="_blank" rel="noopener noreferrer"
                   className="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm text-gray-300 border border-gray-700 transition-colors">
                   𝕏 Twitter
                 </a>
                 <a
-                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`https://cinereview-mu.vercel.app/${locale}/blog/${slug}`)}`}
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${SITE_URL}/${locale}/blog/${slug}`)}`}
                   target="_blank" rel="noopener noreferrer"
                   className="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm text-gray-300 border border-gray-700 transition-colors">
                   Facebook

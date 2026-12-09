@@ -15,4 +15,4 @@ jobs:
             -H "Authorization: Bearer ${{ secrets.PUSH_SECRET }}" \
             -H "Content-Type: application/json" \
             -d '{"title":"🎬 فيلم اليوم — CineReview","body":"اكتشف فيلم اليوم المختار بعناية لك!","url":"/ar/movie-of-day"}' \
-            https://cinereview-mu.vercel.app/api/push/send
+            ${{ vars.SITE_URL }}/api/push/send

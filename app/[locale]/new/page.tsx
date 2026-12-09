@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Link from 'next/link'
 import Image from 'next/image'
 import Header from '@/components/Header'
@@ -8,6 +8,7 @@ import { getMovies } from '@/lib/movies'
 import { LOCALES } from '@/lib/types'
 import AdUnit from '@/components/AdUnit'
 import type { Metadata } from 'next'
+import { SITE_URL } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string }> }
 
@@ -39,16 +40,18 @@ const UI: Record<string, Record<string, string>> = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const m = PAGE_META[locale] || PAGE_META.en
   return {
     title: m.title,
     description: m.description,
-    alternates: { canonical: `https://cinereview-mu.vercel.app/${locale}/new` },
+    alternates: { canonical: `${SITE_URL}/${locale}/new` },
   }
 }
 
 export default async function NewMoviesPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const isRTL = locale === 'ar'
   const ui = UI[locale] || UI.en
 

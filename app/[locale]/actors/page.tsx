@@ -1,17 +1,19 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { getAllActors } from '@/lib/movies'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import AdUnit from '@/components/AdUnit'
 import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
 import { LOCALES } from '@/lib/types'
+import { SITE_URL } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const title = locale === 'ar' ? 'الممثلون — CineReview' : 'Actors — CineReview'
   return { title, description: title, robots: { index: false, follow: true } }
 }
@@ -41,6 +43,7 @@ const SUBTITLE: Record<string, string> = {
 
 export default async function ActorsPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const actors = (await getAllActors())
   const sorted = actors.sort((a, b) => b.movies.length - a.movies.length).slice(0, 100)
   const title = TITLE[locale] || 'Actors'
@@ -48,8 +51,8 @@ export default async function ActorsPage({ params }: Props) {
   return (
     <>
       <BreadcrumbJsonLd crumbs={[
-        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `https://cinereview-mu.vercel.app/${locale}` },
-        { name: title, url: `https://cinereview-mu.vercel.app/${locale}/actors` },
+        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
+        { name: title, url: `${SITE_URL}/${locale}/actors` },
       ]} />
       <Header locale={locale} />
       <main style={{ background: '#030712' }}>

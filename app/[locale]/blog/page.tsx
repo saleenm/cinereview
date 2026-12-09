@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Link from 'next/link'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
@@ -8,6 +8,7 @@ import { LOCALES } from '@/lib/types'
 import NewsletterForm from '@/components/NewsletterForm'
 import VPNBanner from '@/components/VPNBanner'
 import AdUnit from '@/components/AdUnit'
+import { SITE_URL } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string }> }
 
@@ -15,11 +16,12 @@ export async function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }))
 }
 
-const BASE = 'https://cinereview-mu.vercel.app'
+const BASE = SITE_URL
 const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const t = await getTranslations('blog')
   return {
     title: t('title'),
@@ -45,6 +47,7 @@ function formatDate(dateStr: string, locale: string) {
 
 export default async function BlogPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const t = await getTranslations('blog')
   const isRTL = locale === 'ar'
 

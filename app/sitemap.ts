@@ -3,8 +3,9 @@ import { getAllSlugs, getAllDirectors, getAvailableYears } from '@/lib/movies'
 import { getAllBlogPosts } from '@/lib/blog'
 import { COLLECTIONS } from '@/lib/collections'
 import { GENRE_KEYS } from '@/lib/types'
+import { SITE_URL } from '@/lib/site'
 
-const BASE_URL = 'https://cinereview-mu.vercel.app'
+const BASE_URL = SITE_URL
 
 // Only submit ar + en to Google — crawl budget is limited for new sites.
 // Other locales (fr, es, tr, de, ja, pt) stay accessible via hreflang but
@@ -29,8 +30,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // movie-of-day excluded — changes daily, causes duplicate content + noindex anyway
     // Movies index
     ...localizedUrls('/movies', 0.9, 'daily'),
-    // Search
-    ...localizedUrls('/search', 0.8, 'daily'),
     // Top rated + What's New
     ...localizedUrls('/top-rated', 0.9, 'weekly'),
     ...localizedUrls('/new', 0.9, 'daily'),

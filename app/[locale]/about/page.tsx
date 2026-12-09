@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { LOCALES } from '@/lib/types'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import { SITE_URL, CONTACT_EMAIL } from '@/lib/site'
+import { setRequestLocale } from 'next-intl/server'
 
 interface Props { params: Promise<{ locale: string }> }
 
@@ -12,13 +14,14 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const isAr = locale === 'ar'
   return {
     title: isAr ? 'من نحن | سينيريفيو' : 'About Us | CineReview',
     description: isAr
       ? 'تعرف على سينيريفيو — المنصة الرائدة لتقييمات الأفلام بـ 8 لغات'
       : 'Learn about CineReview — the leading platform for movie reviews in 8 languages',
-    alternates: { canonical: `https://cinereview-mu.vercel.app/${locale}/about` },
+    alternates: { canonical: `${SITE_URL}/${locale}/about` },
   }
 }
 
@@ -40,7 +43,7 @@ const content: Record<string, { title: string; sections: { h: string; p: string 
       },
       {
         h: 'تواصل معنا',
-        p: 'لأي استفسارات أو اقتراحات، يمكنك التواصل معنا عبر البريد الإلكتروني: contact@cinereview-mu.vercel.app',
+        p: `لأي استفسارات أو اقتراحات، يمكنك التواصل معنا عبر البريد الإلكتروني: ${CONTACT_EMAIL}`,
       },
     ],
   },
@@ -61,7 +64,7 @@ const content: Record<string, { title: string; sections: { h: string; p: string 
       },
       {
         h: 'Contact Us',
-        p: 'For any inquiries or suggestions, feel free to reach us at: contact@cinereview-mu.vercel.app',
+        p: `For any inquiries or suggestions, feel free to reach us at: ${CONTACT_EMAIL}`,
       },
     ],
   },
@@ -73,6 +76,7 @@ function getContent(locale: string) {
 
 export default async function AboutPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const c = getContent(locale)
   const isRTL = locale === 'ar'
 

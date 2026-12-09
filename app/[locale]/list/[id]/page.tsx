@@ -6,16 +6,20 @@ import { getMoviesBySlugs } from '@/lib/movies'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import type { Metadata } from 'next'
+import { SITE_URL } from '@/lib/site'
+import { setRequestLocale } from 'next-intl/server'
 
 interface Props { params: Promise<{ locale: string; id: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params
+  setRequestLocale(locale)
   const list = await getMovieList(id)
   if (!list) return { title: 'List Not Found' }
   return {
     title: `${list.name} | CineReview`,
     description: list.description || `A curated list of ${list.slugs.length} films`,
+    robots: { index: false, follow: true },
     openGraph: {
       title: list.name,
       description: list.description || `${list.slugs.length} curated films`,
@@ -26,12 +30,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ListViewPage({ params }: Props) {
   const { locale, id } = await params
+  setRequestLocale(locale)
   const list = await getMovieList(id)
   if (!list) notFound()
 
   const movies = await getMoviesBySlugs(list.slugs)
   const isRTL = locale === 'ar'
-  const shareUrl = `https://cinereview.vercel.app/${locale}/list/${id}`
+  const shareUrl = `${SITE_URL}/${locale}/list/${id}`
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -45,7 +50,7 @@ export default async function ListViewPage({ params }: Props) {
       item: {
         '@type': 'Movie',
         name: m!.title,
-        url: `https://cinereview.vercel.app/${locale}/movies/${m!.slug}`,
+        url: `${SITE_URL}/${locale}/movies/${m!.slug}`,
       },
     })),
   }

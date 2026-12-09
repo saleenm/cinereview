@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { getActorBySlug, getAllActors } from '@/lib/movies'
 import { LOCALES } from '@/lib/types'
 import Header from '@/components/Header'
@@ -9,6 +9,7 @@ import Footer from '@/components/Footer'
 import MovieCard from '@/components/MovieCard'
 import AdUnit from '@/components/AdUnit'
 import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
+import { SITE_URL } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string; slug: string }> }
 
@@ -21,9 +22,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
+  setRequestLocale(locale)
   const actor = (await getActorBySlug(slug))
   if (!actor) return {}
-  const BASE = 'https://cinereview-mu.vercel.app'
+  const BASE = SITE_URL
   const title = `${actor.name} — ${actor.movies.length} Films`
   const topPoster = actor.movies[0]?.poster_url
   return {
@@ -45,13 +47,13 @@ function ActorJsonLd({ actor, locale }: { actor: Awaited<ReturnType<typeof getAc
     '@type': 'Person',
     name: actor.name,
     jobTitle: 'Actor',
-    url: `https://cinereview-mu.vercel.app/${locale}/actor/${actor.slug}`,
+    url: `${SITE_URL}/${locale}/actor/${actor.slug}`,
     sameAs: [`https://www.imdb.com/search/name/?name=${encodeURIComponent(actor.name)}`],
     performerIn: actor.movies.map((m) => ({
       '@type': 'Movie',
       name: locale === 'ar' ? m.title_ar : m.title,
       dateCreated: String(m.year),
-      url: `https://cinereview-mu.vercel.app/${locale}/movies/${m.slug}`,
+      url: `${SITE_URL}/${locale}/movies/${m.slug}`,
     })),
   }
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -59,6 +61,7 @@ function ActorJsonLd({ actor, locale }: { actor: Awaited<ReturnType<typeof getAc
 
 export default async function ActorPage({ params }: Props) {
   const { locale, slug } = await params
+  setRequestLocale(locale)
   const actor = (await getActorBySlug(slug))
   if (!actor) notFound()
 
@@ -85,9 +88,9 @@ export default async function ActorPage({ params }: Props) {
     <>
       <ActorJsonLd actor={actor} locale={locale} />
       <BreadcrumbJsonLd crumbs={[
-        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `https://cinereview-mu.vercel.app/${locale}` },
-        { name: L('actors'), url: `https://cinereview-mu.vercel.app/${locale}/actors` },
-        { name: actor.name, url: `https://cinereview-mu.vercel.app/${locale}/actor/${slug}` },
+        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
+        { name: L('actors'), url: `${SITE_URL}/${locale}/actors` },
+        { name: actor.name, url: `${SITE_URL}/${locale}/actor/${slug}` },
       ]} />
       <Header locale={locale} />
       <main style={{ background: '#030712' }}>

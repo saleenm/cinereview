@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
+import { SITE_HOST } from '@/lib/site'
 
-export const runtime = 'edge'
 export const contentType = 'image/png'
 
 export async function GET() {
@@ -82,7 +82,7 @@ export async function GET() {
           position: 'absolute', bottom: '24px',
           color: '#374151', fontSize: '18px', display: 'flex',
         }}>
-          cinereview-mu.vercel.app
+          {SITE_HOST}
         </div>
       </div>
     ),

@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Metadata } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
@@ -7,11 +7,13 @@ import Link from 'next/link'
 import { getMovies } from '@/lib/movies'
 import { GENRE_KEYS, GENRE_ICONS, GENRE_COLORS } from '@/lib/types'
 import AdUnit from '@/components/AdUnit'
+import { SITE_URL } from '@/lib/site'
 
-const BASE = 'https://cinereview-mu.vercel.app'
+const BASE = SITE_URL
 
 export async function generateMetadata({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ genre?: string; sort?: string; decade?: string; rating?: string; lang?: string; page?: string }> }): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const sp = await searchParams
   const isAr = locale === 'ar'
   const top = (await getMovies({ sort: 'rating', limit: 1 }))[0]
@@ -49,6 +51,7 @@ const LANG_OPTIONS = [
 
 export default async function MoviesPage({ params, searchParams }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const { genre: qGenre, sort: qSort, decade: qDecade, rating: qRating, lang: qLang, page: qPage } = await searchParams
   const t = await getTranslations('home')
   const tg = await getTranslations('genres')
@@ -96,7 +99,7 @@ export default async function MoviesPage({ params, searchParams }: Props) {
 
   const isRTL = locale === 'ar'
 
-  const BASE = 'https://cinereview-mu.vercel.app'
+  const BASE = SITE_URL
   const moviesSchema = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',

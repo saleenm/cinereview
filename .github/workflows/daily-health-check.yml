@@ -20,7 +20,7 @@ jobs:
 
       - name: Check site is up
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" -L --max-redirs 5 https://cinereview-mu.vercel.app/ar)
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" -L --max-redirs 5 ${{ vars.SITE_URL }}/ar)
           echo "Site status: $STATUS"
           if [ "$STATUS" = "200" ] || [ "$STATUS" = "304" ]; then
             echo "✅ Site is up"
@@ -32,7 +32,7 @@ jobs:
       - name: Check key pages
         run: |
           for path in "/ar" "/en" "/ar/movies" "/ar/blog" "/ar/top-rated"; do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" -L --max-redirs 5 "https://cinereview-mu.vercel.app$path")
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" -L --max-redirs 5 "${{ vars.SITE_URL }}$path")
             echo "  $path → $STATUS"
             if [ "$STATUS" = "404" ] || [ "$STATUS" = "500" ] || [ "$STATUS" = "000" ]; then
               echo "❌ ERROR on $path: $STATUS"
@@ -65,5 +65,5 @@ jobs:
         run: |
           echo ""
           echo "✅ Daily health check complete — $(date)"
-          echo "   Site: https://cinereview-mu.vercel.app"
+          echo "   Site: ${{ vars.SITE_URL }}"
           echo "   Repo: https://github.com/${{ github.repository }}/actions"

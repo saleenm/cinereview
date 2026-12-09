@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Metadata } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
@@ -10,10 +10,11 @@ import { GENRE_KEYS, GENRE_ICONS, GENRE_COLORS, type Genre } from '@/lib/types'
 import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
 import VPNBanner from '@/components/VPNBanner'
 import AdUnit from '@/components/AdUnit'
+import { SITE_URL } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string; genre: string }> }
 
-const BASE = 'https://cinereview-mu.vercel.app'
+const BASE = SITE_URL
 
 // Arabic translations for genre names (used in metadata — no getTranslations available there)
 const GENRE_NAMES_AR: Record<string, string> = {
@@ -25,6 +26,7 @@ const GENRE_NAMES_AR: Record<string, string> = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, genre } = await params
+  setRequestLocale(locale)
   const isAr = locale === 'ar'
   const movies = genre === 'all' ? (await getMovies({ sort: 'rating', limit: 1 })) : (await getMovies({ genre, sort: 'rating', limit: 1 }))
   const ogImage = movies[0]?.backdrop_url || movies[0]?.poster_url || `${BASE}/logos/icon-512.png`
@@ -61,6 +63,7 @@ export async function generateStaticParams() {
 
 export default async function GenrePage({ params }: Props) {
   const { locale, genre } = await params
+  setRequestLocale(locale)
   const t = await getTranslations('home')
   const tg = await getTranslations('genres')
   const tt = await getTranslations('genreTop')
@@ -151,8 +154,8 @@ export default async function GenrePage({ params }: Props) {
       {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       {!isAll && (
         <BreadcrumbJsonLd crumbs={[
-          { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `https://cinereview-mu.vercel.app/${locale}` },
-          { name: genreName, url: `https://cinereview-mu.vercel.app/${locale}/genre/${genre}` },
+          { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
+          { name: genreName, url: `${SITE_URL}/${locale}/genre/${genre}` },
         ]} />
       )}
       <Header locale={locale} />

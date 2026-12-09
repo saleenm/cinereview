@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Metadata } from 'next'
@@ -19,13 +19,15 @@ import NewsletterForm from '@/components/NewsletterForm'
 import { getMovies, getMovieOfTheDay } from '@/lib/movies'
 import { getRecentPosts, getPostData } from '@/lib/blog'
 import { GENRE_KEYS, GENRE_ICONS, GENRE_COLORS } from '@/lib/types'
+import { SITE_URL } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string }> }
 
-const BASE = 'https://cinereview-mu.vercel.app'
+const BASE = SITE_URL
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const isAr = locale === 'ar'
   const topMovie = (await getMovies({ sort: 'rating', limit: 1 }))[0]
   const ogImage = topMovie?.backdrop_url || topMovie?.poster_url || `${BASE}/logos/icon-512.png`
@@ -81,7 +83,7 @@ function SiteJsonLd({ locale }: { locale: string }) {
     url: BASE,
     logo: { '@type': 'ImageObject', url: `${BASE}/logos/icon-512.png`, width: 512, height: 512 },
     sameAs: [
-      'https://cinereview-mu.vercel.app',
+      SITE_URL,
     ],
     description: isAr
       ? 'موقع مراجعات أفلام متعدد اللغات — يقدم تقييمات نقدية معمّقة لأعظم الأفلام في التاريخ'
@@ -97,6 +99,7 @@ function SiteJsonLd({ locale }: { locale: string }) {
 
 export default async function HomePage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const t  = await getTranslations('home')
   const tg = await getTranslations('genres')
   const tb = await getTranslations('blog')

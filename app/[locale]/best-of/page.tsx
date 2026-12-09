@@ -1,17 +1,19 @@
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Link from 'next/link'
 import { Metadata } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { getAvailableYears, getMovies } from '@/lib/movies'
 import { LOCALES } from '@/lib/types'
+import { localizedAlternates } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const t = await getTranslations('bestOf')
-  return { title: t('yearsTitle'), description: t('subtitle') }
+  return { title: t('yearsTitle'), description: t('subtitle'), alternates: localizedAlternates(locale, '/best-of') }
 }
 
 export function generateStaticParams() {
@@ -20,6 +22,7 @@ export function generateStaticParams() {
 
 export default async function BestOfPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const t = await getTranslations('bestOf')
   const years = (await getAvailableYears())
   const yearCounts = new Map<number, number>()

@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { getMovieOfTheDay, getMovies, getMovieDescription } from '@/lib/movies'
 import { LOCALES, GENRE_ICONS, GENRE_COLORS } from '@/lib/types'
 import Header from '@/components/Header'
@@ -11,6 +11,7 @@ import RatingCircle from '@/components/RatingCircle'
 import WatchlistButton from '@/components/WatchlistButton'
 import PushNotificationButton from '@/components/PushNotificationButton'
 import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
+import { SITE_URL } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string }> }
 
@@ -18,11 +19,12 @@ export async function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }))
 }
 
-const BASE = 'https://cinereview-mu.vercel.app'
+const BASE = SITE_URL
 const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const movie = (await getMovieOfTheDay())
   const t = await getTranslations('movieOfDay')
   const title = `${t('title')} — ${locale === 'ar' ? movie.title_ar : movie.title}`
@@ -41,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MovieOfDayPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const movie = (await getMovieOfTheDay())
   const t = await getTranslations('movieOfDay')
   const tm = await getTranslations('movie')
@@ -64,13 +67,13 @@ export default async function MovieOfDayPage({ params }: Props) {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   })
 
-  const shareUrl = `https://cinereview-mu.vercel.app/${locale}/movie-of-day`
+  const shareUrl = `${SITE_URL}/${locale}/movie-of-day`
   const shareText = `${t('title')}: ${title} — ${movie.rating_overall}/10`
 
   return (
     <>
       <BreadcrumbJsonLd crumbs={[
-        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `https://cinereview-mu.vercel.app/${locale}` },
+        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
         { name: t('title'), url: shareUrl },
       ]} />
       <Header locale={locale} />

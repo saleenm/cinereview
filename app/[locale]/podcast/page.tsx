@@ -4,20 +4,25 @@ import { getAllBlogPosts, getPostData } from '@/lib/blog'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import type { Metadata } from 'next'
+import { localizedAlternates } from '@/lib/site'
+import { setRequestLocale } from 'next-intl/server'
 
 interface Props { params: Promise<{ locale: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const isAr = locale === 'ar'
   return {
     title: isAr ? 'بودكاست CineReview | تحليلات سينمائية' : 'CineReview Podcast | Cinema Deep Dives',
     description: isAr ? 'استمع لأعمق تحليلات الأفلام — مجاناً على أي تطبيق بودكاست' : 'Listen to deep film analysis — free on any podcast app',
+    alternates: localizedAlternates(locale, '/podcast'),
   }
 }
 
 export default async function PodcastPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const isAr = locale === 'ar'
   const posts = (await getAllBlogPosts()).slice(0, 20)
   const rssUrl = `https://cinereview-ar.vercel.app/api/podcast?locale=${locale}`

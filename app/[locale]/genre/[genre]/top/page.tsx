@@ -1,13 +1,14 @@
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { getMovies } from '@/lib/movies'
 import { GENRE_KEYS, GENRE_ICONS, GENRE_COLORS, LOCALES, type Genre } from '@/lib/types'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import MovieCard from '@/components/MovieCard'
 import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
+import { SITE_URL, localizedAlternates } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string; genre: string }> }
 
@@ -19,6 +20,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, genre } = await params
+  setRequestLocale(locale)
   const tg = await getTranslations('genres')
   const tt = await getTranslations('genreTop')
   const genreName = tg(genre as Genre)
@@ -26,6 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description: `${title} — ${tt('subtitle')}`,
+    alternates: localizedAlternates(locale, `/genre/${genre}/top`),
     openGraph: { title, type: 'website' },
   }
 }
@@ -44,7 +47,7 @@ function GenreTopJsonLd({ genre, movies, locale }: { genre: string; movies: Awai
         '@type': 'Movie',
         name: isAr ? m.title_ar : m.title,
         dateCreated: String(m.year),
-        url: `https://cinereview-mu.vercel.app/${locale}/movies/${m.slug}`,
+        url: `${SITE_URL}/${locale}/movies/${m.slug}`,
         aggregateRating: { '@type': 'AggregateRating', ratingValue: m.rating_overall, bestRating: 10 },
       },
     })),
@@ -56,6 +59,7 @@ const MEDAL = ['🥇', '🥈', '🥉']
 
 export default async function GenreTopPage({ params }: Props) {
   const { locale, genre } = await params
+  setRequestLocale(locale)
   if (!GENRE_KEYS.includes(genre as Genre)) notFound()
 
   const genreKey = genre as Genre
@@ -73,9 +77,9 @@ export default async function GenreTopPage({ params }: Props) {
     <>
       <GenreTopJsonLd genre={genre} movies={movies} locale={locale} />
       <BreadcrumbJsonLd crumbs={[
-        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `https://cinereview-mu.vercel.app/${locale}` },
-        { name: genreName, url: `https://cinereview-mu.vercel.app/${locale}/genre/${genre}` },
-        { name: tt('topLabel'), url: `https://cinereview-mu.vercel.app/${locale}/genre/${genre}/top` },
+        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
+        { name: genreName, url: `${SITE_URL}/${locale}/genre/${genre}` },
+        { name: tt('topLabel'), url: `${SITE_URL}/${locale}/genre/${genre}/top` },
       ]} />
       <Header locale={locale} />
       <main className="max-w-6xl mx-auto px-4 py-10">

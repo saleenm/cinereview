@@ -4,14 +4,17 @@ import { getMovies } from '@/lib/movies'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import type { Metadata } from 'next'
+import { SITE_URL } from '@/lib/site'
+import { setRequestLocale } from 'next-intl/server'
 
 interface Props { params: Promise<{ locale: string }> }
 
-const BASE = 'https://cinereview-mu.vercel.app'
+const BASE = SITE_URL
 const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  setRequestLocale(locale)
   const title = locale === 'ar' ? 'أفلام حول العالم | CineReview' : 'Movies Around the World | CineReview'
   const description = locale === 'ar' ? 'اكتشف أفلاماً من كل دولة حول العالم' : 'Discover films from every country around the world'
   return {
@@ -77,6 +80,7 @@ const REGIONS: Record<string, { label: string; label_ar: string }> = {
 
 export default async function MapPage({ params }: Props) {
   const { locale } = await params
+  setRequestLocale(locale)
   const isRTL = locale === 'ar'
   const movies = (await getMovies())
 

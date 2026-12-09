@@ -79,9 +79,13 @@ export default function MovieHero({ movie, locale, title, director, genres, labe
         <div className="mb-[30px] flex flex-wrap items-center gap-[22px] text-[15px] text-cine-ink-dim">
           <span>
             {labels.directedBy}:{' '}
-            <Link href={`/${locale}/director/${slugifyName(movie.director)}`} className="transition-colors hover:text-cine-gold-bright">
-              {director}
-            </Link>
+            {slugifyName(movie.director || '') ? (
+              <Link href={`/${locale}/director/${slugifyName(movie.director)}`} className="transition-colors hover:text-cine-gold-bright">
+                {director}
+              </Link>
+            ) : (
+              director
+            )}
           </span>
           <Dot />
           <span>

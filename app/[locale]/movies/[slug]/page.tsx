@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
-import { getMovieBySlug, getAllSlugs, getMovies, getMovieDescription } from '@/lib/movies'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { getMovieBySlug, getAllSlugs, getMovies, getMovieDescription, getAllActors } from '@/lib/movies'
 import type { Movie } from '@/lib/types'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
@@ -14,6 +14,7 @@ import MovieReview from '@/components/movie/MovieReview'
 import MovieProsCons from '@/components/movie/MovieProsCons'
 import MovieCast from '@/components/movie/MovieCast'
 import MovieSidebar from '@/components/movie/MovieSidebar'
+import { SITE_URL } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string; slug: string }> }
 
@@ -28,9 +29,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
+  setRequestLocale(locale)
   const movie = (await getMovieBySlug(slug))
   if (!movie) return {}
-  const BASE = 'https://cinereview-mu.vercel.app'
+  const BASE = SITE_URL
   const title = `${locale === 'ar' ? movie.title_ar : movie.title} (${movie.year})`
   const desc = getMovieDescription(movie, locale).slice(0, 160)
   return {
@@ -157,6 +159,7 @@ function locale_sep(tpl: Record<string, string>): string {
 
 export default async function MoviePage({ params }: Props) {
   const { locale, slug } = await params
+  setRequestLocale(locale)
   const movie = (await getMovieBySlug(slug))
   if (!movie) notFound()
 
@@ -190,8 +193,9 @@ export default async function MoviePage({ params }: Props) {
   ]
 
   const genres = movie.genres.map((g) => ({ key: g, name: tg(g) }))
+  const actorSlugs = new Set((await getAllActors()).map((a) => a.slug))
   const verdict = buildVerdict(movie, title, pros, t.raw('verdictTemplates') as Record<string, string>)
-  const BASE = 'https://cinereview-mu.vercel.app'
+  const BASE = SITE_URL
 
   return (
     <>
@@ -241,7 +245,7 @@ export default async function MoviePage({ params }: Props) {
                 cons={cons}
                 labels={{ prosAndCons: t('prosAndCons'), strengths: t('strengths'), weaknesses: t('weaknesses') }}
               />
-              <MovieCast cast={movie.cast} locale={locale} labels={{ cast: t('cast'), castRole: t('castRole') }} />
+              <MovieCast cast={movie.cast} locale={locale} actorSlugs={actorSlugs} labels={{ cast: t('cast'), castRole: t('castRole') }} />
 
               <AdUnit slot="1234567890" format="horizontal" className="mb-14 overflow-hidden" />
 
