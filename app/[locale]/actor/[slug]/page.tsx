@@ -3,7 +3,6 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { getActorBySlug, getAllActors } from '@/lib/movies'
-import { LOCALES } from '@/lib/types'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import MovieCard from '@/components/MovieCard'
@@ -13,9 +12,11 @@ import { SITE_URL } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string; slug: string }> }
 
+// Prerender ar + en only (Cloudflare's free plan allows 20k static files per
+// deploy); other locales are rendered on demand.
 export async function generateStaticParams() {
   const actors = (await getAllActors())
-  return LOCALES.flatMap((locale) =>
+  return ['ar', 'en'].flatMap((locale) =>
     actors.map((a) => ({ locale, slug: a.slug }))
   )
 }
