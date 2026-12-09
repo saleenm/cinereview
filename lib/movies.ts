@@ -22,15 +22,30 @@ const DB_ANON_KEY =
 export const MOVIES_REVALIDATE = 3600
 const PAGE_SIZE = 1000
 
-async function rest<T>(path: string, init?: { headers?: Record<string, string> }): Promise<T> {
-  const res = await fetch(`${DB_URL}/rest/v1${path}`, {
-    headers: { apikey: DB_ANON_KEY, Authorization: `Bearer ${DB_ANON_KEY}`, ...init?.headers },
-    next: { revalidate: MOVIES_REVALIDATE, tags: ['movies'] },
-  })
-  if (!res.ok) {
-    throw new Error(`Movies DB request failed (${res.status}): ${path}`)
+async function rest<T>(
+  path: string,
+  init?: { headers?: Record<string, string>; noStore?: boolean }
+): Promise<T> {
+  // Retries transient network / 5xx failures (common when thousands of pages
+  // are prerendered in parallel at build time).
+  let lastError: unknown
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, 500 * 2 ** attempt))
+    try {
+      const res = await fetch(`${DB_URL}/rest/v1${path}`, {
+        headers: { apikey: DB_ANON_KEY, Authorization: `Bearer ${DB_ANON_KEY}`, ...init?.headers },
+        ...(init?.noStore
+          ? { cache: 'no-store' as const }
+          : { next: { revalidate: MOVIES_REVALIDATE, tags: ['movies'] } }),
+      })
+      if (res.ok) return (await res.json()) as T
+      lastError = new Error(`Movies DB request failed (${res.status}): ${path}`)
+      if (res.status < 500 && res.status !== 429) break
+    } catch (err) {
+      lastError = err
+    }
   }
-  return res.json() as Promise<T>
+  throw lastError
 }
 
 // ── Catalog (light records for listings) ─────────────────────────────────────
@@ -73,7 +88,34 @@ export async function getAllSlugs(): Promise<string[]> {
 
 // ── Single movie (complete record) ───────────────────────────────────────────
 
+// During `next build` thousands of movie pages are prerendered. Loading the
+// full records once in bulk (≈15 requests per build worker) is far faster and
+// more reliable than one request per page.
+const IS_BUILD = process.env.NEXT_PHASE === 'phase-production-build'
+const FULL_PAGE_SIZE = 200
+let fullDataPromise: Promise<Map<string, Movie>> | null = null
+
+async function loadFullData(): Promise<Map<string, Movie>> {
+  const bySlug = new Map<string, Movie>()
+  for (let page = 0; ; page++) {
+    const rows = await rest<{ data: Movie }[]>(
+      `/movies?select=data&status=eq.published&order=position.asc&limit=${FULL_PAGE_SIZE}&offset=${page * FULL_PAGE_SIZE}`,
+      { noStore: true }
+    )
+    for (const r of rows) bySlug.set(r.data.slug, r.data)
+    if (rows.length < FULL_PAGE_SIZE) break
+  }
+  return bySlug
+}
+
 export async function getMovieBySlug(slug: string): Promise<Movie | undefined> {
+  if (IS_BUILD) {
+    fullDataPromise ??= loadFullData().catch((err) => {
+      fullDataPromise = null
+      throw err
+    })
+    return (await fullDataPromise).get(slug)
+  }
   const rows = await rest<{ data: Movie }[]>(
     `/movies?select=data&slug=eq.${encodeURIComponent(slug)}&status=eq.published&limit=1`
   )
