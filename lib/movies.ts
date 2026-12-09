@@ -24,7 +24,7 @@ const PAGE_SIZE = 1000
 
 async function rest<T>(
   path: string,
-  init?: { headers?: Record<string, string>; noStore?: boolean }
+  init?: { headers?: Record<string, string> }
 ): Promise<T> {
   // Retries transient network / 5xx failures (common when thousands of pages
   // are prerendered in parallel at build time).
@@ -34,9 +34,7 @@ async function rest<T>(
     try {
       const res = await fetch(`${DB_URL}/rest/v1${path}`, {
         headers: { apikey: DB_ANON_KEY, Authorization: `Bearer ${DB_ANON_KEY}`, ...init?.headers },
-        ...(init?.noStore
-          ? { cache: 'no-store' as const }
-          : { next: { revalidate: MOVIES_REVALIDATE, tags: ['movies'] } }),
+        next: { revalidate: MOVIES_REVALIDATE, tags: ['movies'] },
       })
       if (res.ok) return (await res.json()) as T
       lastError = new Error(`Movies DB request failed (${res.status}): ${path}`)
@@ -99,8 +97,7 @@ async function loadFullData(): Promise<Map<string, Movie>> {
   const bySlug = new Map<string, Movie>()
   for (let page = 0; ; page++) {
     const rows = await rest<{ data: Movie }[]>(
-      `/movies?select=data&status=eq.published&order=position.asc&limit=${FULL_PAGE_SIZE}&offset=${page * FULL_PAGE_SIZE}`,
-      { noStore: true }
+      `/movies?select=data&status=eq.published&order=position.asc&limit=${FULL_PAGE_SIZE}&offset=${page * FULL_PAGE_SIZE}`
     )
     for (const r of rows) bySlug.set(r.data.slug, r.data)
     if (rows.length < FULL_PAGE_SIZE) break
