@@ -59,7 +59,7 @@ export default function WhereToWatch({ title, year, locale = 'en' }: Props) {
               key={p.id}
               href={p.getUrl(title)}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="sponsored nofollow noopener noreferrer"
               className={`group flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition-all duration-200 bg-transparent ${c.bg} ${c.border}`}
             >
               {/* Color dot */}

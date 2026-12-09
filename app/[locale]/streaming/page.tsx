@@ -110,7 +110,7 @@ export default async function StreamingPage({ params }: Props) {
                   key={p.id}
                   href={p.getUrl('movies')}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="sponsored nofollow noopener noreferrer"
                   className={`group block rounded-2xl border p-5 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg ${
                     extra.highlight
                       ? 'border-amber-500/20 bg-gray-900/80 hover:border-amber-500/40'
@@ -174,7 +174,7 @@ export default async function StreamingPage({ params }: Props) {
                 key={v.id}
                 href={v.getUrl()}
                 target="_blank"
-                rel="noopener noreferrer sponsored"
+                rel="sponsored nofollow noopener noreferrer"
                 className="group block rounded-2xl border p-6 transition-all hover:scale-[1.02]"
                 style={{ borderColor: `${v.color}30`, background: `${v.color}08` }}
               >

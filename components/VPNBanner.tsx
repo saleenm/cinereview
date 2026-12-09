@@ -90,7 +90,7 @@ export default function VPNBanner({ locale = 'en', variant = 'sidebar' }: Props)
         className="rounded-xl border border-blue-500/20 bg-gradient-to-br from-blue-950/40 to-indigo-950/30 p-4 text-center">
         <p className="text-white font-bold text-sm mb-1">🔓 {isRTL ? 'شاهد بدون قيود' : 'Stream Without Limits'}</p>
         <p className="text-gray-400 text-xs mb-3">{isRTL ? 'VPN يفتح كل المنصات' : 'VPN unlocks all platforms'}</p>
-        <a href={VPN_OFFERS[0].getUrl()} target="_blank" rel="noopener noreferrer sponsored"
+        <a href={VPN_OFFERS[0].getUrl()} target="_blank" rel="sponsored nofollow noopener noreferrer"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-white transition-all hover:scale-105"
           style={{ background: `linear-gradient(135deg, ${VPN_OFFERS[0].color}, ${VPN_OFFERS[1].color})` }}>
           {l.cta} →
@@ -116,7 +116,7 @@ export default function VPNBanner({ locale = 'en', variant = 'sidebar' }: Props)
           </div>
           <div className="flex gap-3 flex-shrink-0">
             {VPN_OFFERS.map((v, i) => (
-              <a key={v.id} href={v.getUrl()} target="_blank" rel="noopener noreferrer sponsored"
+              <a key={v.id} href={v.getUrl()} target="_blank" rel="sponsored nofollow noopener noreferrer"
                 className="flex flex-col items-center gap-1 px-5 py-3 rounded-xl font-bold text-white text-sm transition-all hover:scale-105 hover:shadow-lg"
                 style={{ background: `${v.color}22`, border: `1px solid ${v.color}44` }}>
                 <span className="font-black text-lg" style={{ color: v.color }}>{v.discount}</span>
@@ -197,7 +197,7 @@ export default function VPNBanner({ locale = 'en', variant = 'sidebar' }: Props)
         <a
           href={offer.getUrl()}
           target="_blank"
-          rel="noopener noreferrer sponsored"
+          rel="sponsored nofollow noopener noreferrer"
           className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-black text-sm text-white transition-all hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]"
           style={{
             background: `linear-gradient(135deg, ${offer.color}, ${offer.color}bb)`,

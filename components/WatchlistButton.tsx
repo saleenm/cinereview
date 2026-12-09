@@ -5,9 +5,13 @@ import { useEffect, useState } from 'react'
 interface Props {
   slug: string
   title: string
+  /** 'cine' = outlined button used in the movie page hero */
+  variant?: 'default' | 'cine'
+  addLabel?: string
+  savedLabel?: string
 }
 
-export default function WatchlistButton({ slug, title }: Props) {
+export default function WatchlistButton({ slug, title, variant = 'default', addLabel, savedLabel }: Props) {
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
@@ -20,6 +24,23 @@ export default function WatchlistButton({ slug, title }: Props) {
     const next = list.includes(slug) ? list.filter((s) => s !== slug) : [...list, slug]
     localStorage.setItem('watchlist', JSON.stringify(next))
     setSaved(next.includes(slug))
+  }
+
+  if (variant === 'cine') {
+    return (
+      <button
+        onClick={toggle}
+        aria-pressed={saved}
+        title={saved ? `Remove ${title} from watchlist` : `Add ${title} to watchlist`}
+        className={`flex items-center gap-2.5 rounded-[3px] border px-[30px] py-[15px] text-[15px] font-bold transition-colors duration-200 ${
+          saved
+            ? 'border-cine-gold text-cine-gold-bright bg-cine-gold/10'
+            : 'border-cine-rule bg-white/[0.02] text-cine-ink hover:border-cine-gold hover:text-cine-gold-bright'
+        }`}
+      >
+        {saved ? savedLabel || '★ Saved' : addLabel || '☆ Watchlist'}
+      </button>
+    )
   }
 
   return (
