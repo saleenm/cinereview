@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * One-time migration: copy every movie from the legacy static file
- * (scripts/legacy-movies.ts) into the Supabase `movies` table.
+ * (git history: ca83256:scripts/legacy-movies.ts) into the Supabase `movies` table.
  *
  * Usage:
  *   MOVIES_DB_URL=https://<ref>.supabase.co \
