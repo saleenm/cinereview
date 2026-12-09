@@ -168,7 +168,7 @@ export default async function TopRatedPage({ params }: Props) {
 
           {/* Full list */}
           <div className="space-y-2">
-            {movies.map((movie, i) => {
+            {movies.slice(0, 100).map((movie, i) => {
               const rankStyle = getRankStyle(i)
               return (
                 <Link key={movie.slug} href={`/${locale}/movies/${movie.slug}`}

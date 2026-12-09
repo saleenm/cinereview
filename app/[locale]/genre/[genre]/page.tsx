@@ -55,6 +55,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Pre-render ar + en only; other locales on-demand.
+// Keep the prerendered page light; the full list is paginated on /movies
+const GRID_LIMIT = 60
+
 export async function generateStaticParams() {
   return ['ar', 'en'].flatMap((locale) =>
     [...GENRE_KEYS, 'all'].map((genre) => ({ locale, genre }))
@@ -210,7 +213,7 @@ export default async function GenrePage({ params }: Props) {
           {/* Grid */}
           {movies.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-              {movies.map((m) => (
+              {movies.slice(0, GRID_LIMIT).map((m) => (
                 <MovieCard key={m.slug} movie={m} locale={locale} />
               ))}
             </div>
@@ -223,6 +226,16 @@ export default async function GenrePage({ params }: Props) {
               <p className="text-lg font-semibold text-gray-400 mb-2">{t('noFilmsGenre')}</p>
               <Link href={`/${locale}/movies`} className="mt-4 inline-block text-amber-400 hover:underline text-sm">
                 {t('viewAllFilms')}
+              </Link>
+            </div>
+          )}
+          {movies.length > GRID_LIMIT && (
+            <div className="text-center mt-10">
+              <Link
+                href={isAll ? `/${locale}/movies` : `/${locale}/movies?genre=${genre}`}
+                className="inline-block px-6 py-3 rounded-xl bg-amber-500 text-gray-950 text-sm font-bold hover:bg-amber-400 transition-colors"
+              >
+                {t('viewAllFilms')} ({movies.length})
               </Link>
             </div>
           )}

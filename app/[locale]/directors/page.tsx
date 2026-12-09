@@ -68,7 +68,7 @@ export default async function DirectorsPage({ params }: Props) {
 
         <div className="max-w-6xl mx-auto px-4 py-10">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {sorted.map((director) => {
+            {sorted.slice(0, 240).map((director) => {
               const avgRating = (director.movies.reduce((s, m) => s + m.rating_overall, 0) / director.movies.length).toFixed(1)
               return (
                 <Link

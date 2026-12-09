@@ -141,7 +141,7 @@ export default async function CollectionPage({ params }: Props) {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-              {movies.map((movie, i) => (
+              {movies.slice(0, 60).map((movie, i) => (
                 <div key={movie.slug} className="relative">
                   {i < 3 && (
                     <div className={`absolute top-2 start-2 z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black
