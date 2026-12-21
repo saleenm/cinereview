@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { useLocale } from 'next-intl'
+import { pick } from '@/lib/pick'
 
 interface Props {
   movieSlug: string
@@ -45,6 +47,7 @@ function spawnSparkle(x: number, y: number) {
 }
 
 export default function StarRating({ movieSlug, size = 'sm' }: Props) {
+  const locale = useLocale()
   const [rating, setRating] = useState(0)
   const [hover, setHover] = useState(0)
   const [saved, setSaved] = useState(false)
@@ -69,14 +72,14 @@ export default function StarRating({ movieSlug, size = 'sm' }: Props) {
   const active = hover || rating
 
   return (
-    <div ref={wrapRef} className="flex items-center gap-0.5" title={rating ? `تقييمك: ${rating}/5` : 'قيّم الفيلم'}>
+    <div ref={wrapRef} className="flex items-center gap-0.5" title={rating ? `${pick(locale, 'تقييمك', 'Your rating', 'Tu nota')}: ${rating}/5` : pick(locale, 'قيّم الفيلم', 'Rate this film', 'Puntúa la película')}>
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleRate(star, e) }}
           onMouseEnter={() => setHover(star)}
           onMouseLeave={() => setHover(0)}
-          aria-label={`Rate ${star} of 5 stars`}
+          aria-label={pick(locale, `${star} من 5 نجوم`, `Rate ${star} of 5 stars`, `${star} de 5 estrellas`)}
           className={`${starSize} transition-all duration-150 leading-none ${
             star <= active
               ? 'text-amber-400 scale-110 drop-shadow-[0_0_6px_rgba(245,158,11,0.8)]'

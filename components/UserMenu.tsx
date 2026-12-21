@@ -43,7 +43,7 @@ export default function UserMenu({ locale }: Props) {
       <button
         onClick={signInWithGoogle}
         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm text-gray-300 transition-colors border border-gray-700"
-        title="Sign in"
+        title={pick(locale, 'دخول', 'Sign in', 'Entrar')}
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
