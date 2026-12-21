@@ -10,7 +10,7 @@ import BlogImage from '@/components/BlogImage'
 import AdUnit from '@/components/AdUnit'
 import VPNBanner from '@/components/VPNBanner'
 import NewsletterForm from '@/components/NewsletterForm'
-import { getMovies, getMovieOfTheDay, getMovieDescription } from '@/lib/movies'
+import { getMovies, getMovieBySlug, getMovieOfTheDay, getMovieDescription } from '@/lib/movies'
 import { getRecentPosts, getPostData } from '@/lib/blog'
 import { GENRE_KEYS } from '@/lib/types'
 import { personName } from '@/lib/people-ar'
@@ -103,9 +103,9 @@ export default async function HomePage({ params }: Props) {
   const isRTL = locale === 'ar'
   const name = (m: { title: string; title_ar: string }) => (isRTL ? m.title_ar : m.title)
 
-  const reel = (await getMovies({ featured: true }))
-    .filter((m) => m.poster_url && m.backdrop_url)
-    .slice(0, 11)
+  const picks = (await getMovies({ featured: true })).filter((m) => m.poster_url && m.backdrop_url).slice(0, 11)
+  // The catalogue list has no story text, so the full record is read for these few
+  const reel = (await Promise.all(picks.map(async (m) => (await getMovieBySlug(m.slug)) ?? m)))
     .map((m) => ({
       slug: m.slug, title: name(m), original: m.title, year: m.year, director: isRTL ? personName(m.director, locale) : m.director,
       score: m.rating_overall, line: getMovieDescription(m, locale).slice(0, 170), poster: m.poster_url, backdrop: m.backdrop_url!,
