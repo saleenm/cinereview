@@ -155,7 +155,7 @@ export default async function HomePage({ params }: Props) {
               <Image src={movieOfDay.backdrop_url || movieOfDay.poster_url} alt="" fill sizes="(max-width: 768px) 100vw, 45vw" className="object-cover" />
             </div>
             <div className="order-2 flex flex-col justify-center px-4 py-10 md:order-1 md:pe-12">
-              <h2 className="font-semibold">{t('filmOfDay')}، {new Date().toLocaleDateString(isRTL ? 'ar-SA-u-ca-gregory-nu-latn' : locale, { day: 'numeric', month: 'long' })}</h2>
+              <h2 className="font-semibold">{t('filmOfDay')}{isRTL ? '، ' : ', '}{new Date().toLocaleDateString(isRTL ? 'ar-SA-u-ca-gregory-nu-latn' : locale, { day: 'numeric', month: 'long' })}</h2>
               <p className="mt-1 font-display text-5xl text-white md:text-7xl">{name(movieOfDay)}</p>
               <p className="mt-3 line-clamp-3 max-w-xl">{getMovieDescription(movieOfDay, locale)}</p>
               <Link href={`/${locale}/movies/${movieOfDay.slug}`} className="btn-yellow mt-6 self-start">{pick(locale, 'صفحة الفيلم', 'Open the film', 'Ver la película')}</Link>
