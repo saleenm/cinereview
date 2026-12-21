@@ -1,3 +1,4 @@
+import { ThumbsDown, ThumbsUp } from 'lucide-react'
 import SectionLabel from './SectionLabel'
 
 interface Props {
@@ -8,13 +9,13 @@ interface Props {
 
 function Column({ items, heading, tone }: { items: string[]; heading: string; tone: 'pros' | 'cons' }) {
   return (
-    <div className="border border-cine-rule bg-cine-panel p-6">
-      <h3 className={`mb-4 font-display text-[13px] tracking-[0.1em] ${tone === 'pros' ? 'text-cine-gold-bright' : 'text-cine-con'}`}>
-        {tone === 'pros' ? '✓' : '✗'} {heading}
+    <div>
+      <h3 className={`mb-2 flex items-center gap-2 text-lg font-bold ${tone === 'pros' ? 'text-marquee' : 'text-cine-con'}`}>
+        {tone === 'pros' ? <ThumbsUp size={19} aria-hidden /> : <ThumbsDown size={19} aria-hidden />}{heading}
       </h3>
       <ul>
         {items.map((item, i) => (
-          <li key={i} className="border-t border-cine-rule py-2 text-[14.5px] leading-[1.6] text-cine-ink-dim first:border-t-0">
+          <li key={i} className="border-t border-cine-rule py-3 text-cine-ink-dim first:border-t-0">
             {item}
           </li>
         ))}

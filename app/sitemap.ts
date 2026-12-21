@@ -52,9 +52,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(await getAvailableYears()).flatMap((y) => localizedUrls(`/best-of/${y}`, 0.7, 'monthly')),
     // Collections
     ...COLLECTIONS.map((c) => localizedUrls(`/collection/${c.slug}`, 0.8, 'weekly')).flat(),
-    // Map, podcast (search & compare excluded — noindex pages)
+    // Map (search & compare excluded — noindex pages)
     ...localizedUrls('/map', 0.7, 'monthly'),
-    ...localizedUrls('/podcast', 0.7, 'weekly'),
     ...localizedUrls('/streaming', 0.8, 'monthly'),
     ...localizedUrls('/about', 0.5, 'monthly'),
     ...localizedUrls('/privacy', 0.3, 'yearly'),

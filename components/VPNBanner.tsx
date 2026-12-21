@@ -29,14 +29,14 @@ interface Props {
 export default function VPNBanner({ locale = 'en', variant = 'sidebar' }: Props) {
   const l = LABELS[locale] || LABELS.en
   return (
-    <aside className="rounded-2xl border border-blue-500/20 bg-[#0a1120] p-6">
+    <aside className="rounded-2xl bg-gray-900 p-6">
       <div className={variant === 'banner' ? 'flex flex-col items-center gap-5 sm:flex-row' : 'space-y-4'}>
         <div className="flex-1">
-          <h3 className="mb-1 font-black text-white">{l.title}</h3>
+          <h3 className="mb-1 text-lg font-bold text-white">{l.title}</h3>
           <p className="text-sm text-gray-400">{l.subtitle}</p>
         </div>
         <a href={VPN_OFFERS[0].getUrl()} target="_blank" rel="sponsored nofollow noopener noreferrer"
-          className="inline-block rounded-xl bg-[#3b6fe0] px-5 py-3 text-center text-sm font-bold text-white transition-colors hover:bg-[#4687FF]">
+          className="btn-ghost">
           {l.cta}
         </a>
       </div>

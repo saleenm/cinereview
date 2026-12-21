@@ -4,8 +4,8 @@ import { pick } from '@/lib/pick'
 import { useState, useEffect } from 'react'
 
 const LABELS: Record<string, Record<string, string>> = {
-  subscribe:   { ar: '🔔 فيلم اليوم يومياً', en: '🔔 Daily Film Alert', es: '🔔 Alerta diaria' },
-  subscribed:  { ar: '✅ مفعّل', en: '✅ Subscribed', es: '✅ Suscrito' },
+  subscribe:   { ar: 'فيلم اليوم يومياً', en: 'Daily Film Alert', es: 'Alerta diaria' },
+  subscribed:  { ar: 'مفعّل', en: 'Subscribed', es: 'Suscrito' },
   unsupported: { ar: 'المتصفح لا يدعم الإشعارات', en: 'Browser not supported', es: 'Navegador no soportado' },
 }
 
@@ -56,7 +56,7 @@ export default function PushNotificationButton({ locale = 'en' }: { locale?: str
         body: JSON.stringify({ subscription: sub.toJSON(), locale }),
       })
 
-      reg.showNotification('CineReview 🎬', {
+      reg.showNotification('CineReview ', {
         body: pick(locale, 'ستصلك إشعارات بأفضل الأفلام يومياً!', "You'll get daily film recommendations!", '¡Recibirás una recomendación diaria!'),
         icon: '/logos/icon-192.png',
       })

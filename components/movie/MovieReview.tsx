@@ -12,11 +12,11 @@ interface Props {
 function RatingBar({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex items-center gap-4">
-      <span className="w-28 flex-shrink-0 text-sm text-cine-ink-faint">{label}</span>
-      <div className="h-[3px] flex-1 overflow-hidden bg-cine-rule">
-        <div className="h-full bg-[linear-gradient(90deg,#c9a24b,#e8c876)]" style={{ width: `${Math.max(0, Math.min(10, value)) * 10}%` }} />
+      <span className="w-28 flex-shrink-0 text-sm text-cine-ink-dim">{label}</span>
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-800">
+        <div className="h-full rounded-full bg-marquee" style={{ width: `${Math.max(0, Math.min(10, value)) * 10}%` }} />
       </div>
-      <span className="w-8 text-end font-display text-sm font-semibold text-cine-ink">{value}</span>
+      <span className="w-8 text-end font-bold text-cine-ink">{value}</span>
     </div>
   )
 }
@@ -42,10 +42,9 @@ export default function MovieReview({ title, description, verdict, ratings, labe
   return (
     <>
       <SectionLabel>{labels.fullReview}</SectionLabel>
-      <div className="mb-14 text-lg leading-[2.05] text-cine-ink-dim">
+      <div className="mb-14 max-w-[42rem] text-lg text-cine-ink-dim">
         {paragraphs.map((p, i) => (
-          <p key={i} className="mb-[22px]">
-            {i === 0 && <span className="font-display text-xl font-semibold text-cine-ink">&ldquo;{title}&rdquo; </span>}
+          <p key={i} className="mb-5 !leading-[2]">
             {p}
           </p>
         ))}
@@ -53,13 +52,13 @@ export default function MovieReview({ title, description, verdict, ratings, labe
 
       {verdict && (
         <>
-        <div className="mb-14 border border-cine-rule border-s-[3px] border-s-cine-gold bg-cine-panel px-[34px] py-[30px]">
-          <span className="mb-3 block font-display text-[11px] uppercase tracking-[0.2em] text-cine-gold">{labels.verdict}</span>
+        <div className="mb-14 rounded-2xl bg-velvet px-6 py-7">
+          <h2 className="mb-1 font-display text-2xl">{labels.verdict}</h2>
           <p className="text-[17px] leading-[1.8] text-cine-ink">{verdict}</p>
         </div>
 
         <SectionLabel>{labels.ratingBreakdown}</SectionLabel>
-        <div className="mb-14 space-y-4 border border-cine-rule bg-cine-panel p-6">
+        <div className="mb-14 max-w-[42rem] space-y-4">
           {ratings.map((r) => (
             <RatingBar key={r.label} label={r.label} value={r.value} />
           ))}

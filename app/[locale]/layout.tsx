@@ -3,11 +3,8 @@ import React from 'react'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 import '@fontsource-variable/cairo'
-import '@fontsource/cinzel/400.css'
-import '@fontsource/cinzel/700.css'
-import '@fontsource/cinzel/900.css'
+import '@fontsource/lalezar'
 import { RTL_LOCALES } from '@/lib/types'
-import PageTransition from '@/components/PageTransition'
 import type { Metadata, Viewport } from 'next'
 import { SITE_URL } from '@/lib/site'
 import '../globals.css'
@@ -15,7 +12,6 @@ import '../globals.css'
 // Fonts are bundled with the site, so visitors make no request to Google Fonts
 const FONT_VARS = {
   '--font-cairo': '"Cairo Variable"',
-  '--font-cinzel': 'Cinzel',
 } as React.CSSProperties
 
 interface Props {
@@ -28,7 +24,7 @@ export async function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#f59e0b',
+  themeColor: '#130D0E',
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -47,11 +43,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     openGraph: {
       siteName: 'CineReview',
       type: 'website',
-      images: [{ url: `${BASE}/${locale}/opengraph-image`, width: 1200, height: 630 }],
+      images: [{ url: `${BASE}/og.png`, width: 1200, height: 630 }],
     },
     twitter: {
       card: 'summary_large_image',
-      images: [`${BASE}/${locale}/opengraph-image`],
+      images: [`${BASE}/og.png`],
     },
     other: {
       'impact-site-verification': '7ccaeef5-42ae-4b3e-a23c-20dce7667066',
@@ -102,7 +98,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           {pick(locale, 'انتقل إلى المحتوى الرئيسي', 'Skip to main content', 'Ir al contenido principal')}
         </a>
         <NextIntlClientProvider messages={messages}>
-          <PageTransition>{children}</PageTransition>
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>

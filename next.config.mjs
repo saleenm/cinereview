@@ -7,6 +7,8 @@ const nextConfig = {
   // Languages that were dropped in December 2026
   async redirects() {
     return [
+      // The podcast page listed blog posts as episodes; there is no podcast
+      { source: '/:locale(ar|en|es)/podcast', destination: '/:locale/blog', permanent: false },
       { source: '/:old(fr|tr|de|ja|pt)', destination: '/en', permanent: true },
       { source: '/:old(fr|tr|de|ja|pt)/:path*', destination: '/en/:path*', permanent: true },
     ]

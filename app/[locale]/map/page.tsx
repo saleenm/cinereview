@@ -1,9 +1,10 @@
 import { pick } from '@/lib/pick'
-import Link from 'next/link'
-import Image from 'next/image'
 import { getMovies } from '@/lib/movies'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import PageHead from '@/components/PageHead'
+import Rail from '@/components/Rail'
+import MovieCard from '@/components/MovieCard'
 import type { Metadata } from 'next'
 import { SITE_URL } from '@/lib/site'
 import { setRequestLocale } from 'next-intl/server'
@@ -115,58 +116,13 @@ export default async function MapPage({ params }: Props) {
   return (
     <>
       <Header locale={locale} />
-      <main className="max-w-6xl mx-auto px-4 py-10">
-        <h1 className="text-3xl font-black text-white mb-2">
-          🗺️ {pick(locale, 'أفلام حول العالم', 'Movies Around the World', 'Cine del mundo')}
-        </h1>
-        <p className="text-gray-500 mb-10">
-          {pick(locale, `${movies.length} فيلم من ${groups.length} لغة حول العالم`, `${movies.length} films from ${groups.length} languages worldwide`, `${movies.length} películas en ${groups.length} idiomas`)}
-        </p>
-
-        {Object.entries(REGIONS).map(([regionKey, regionInfo]) => {
-          const regionGroups = byRegion[regionKey]
-          if (!regionGroups?.length) return null
-          return (
-            <section key={regionKey} className="mb-12">
-              <h2 className="text-xl font-black text-amber-400 mb-6">
-                {isRTL ? regionInfo.label_ar : regionInfo.label}
-              </h2>
-              <div className="space-y-8">
-                {regionGroups.map(({ lang, info, films }) => (
-                  <div key={lang} className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
-                    <div className="flex items-center gap-3 mb-4">
-                      <span className="text-3xl">{info.flag}</span>
-                      <div>
-                        <h3 className="text-white font-black text-lg">{isRTL ? info.country_ar : info.country}</h3>
-                        <p className="text-gray-500 text-sm">{films.length} {pick(locale, 'فيلم', 'films', 'películas')}</p>
-                      </div>
-                    </div>
-                    <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
-                      {films.slice(0, 8).map(m => (
-                        <Link key={m.slug} href={`/${locale}/movies/${m.slug}`} className="group flex-shrink-0">
-                          <div className="relative w-20 h-28 rounded-xl overflow-hidden">
-                            <Image src={m.poster_url} alt={m.title} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-gray-950/70 via-transparent" />
-                            <div className="absolute bottom-1 start-1 end-1">
-                              <p className="text-white text-xs font-bold leading-tight line-clamp-2">{isRTL ? m.title_ar : m.title}</p>
-                            </div>
-                          </div>
-                        </Link>
-                      ))}
-                      {films.length > 8 && (
-                        <Link href={`/${locale}/movies?lang=${lang}`}
-                          className="flex-shrink-0 w-20 h-28 rounded-xl bg-gray-800 border border-gray-700 flex flex-col items-center justify-center gap-1 hover:bg-gray-700 transition-colors">
-                          <span className="text-amber-400 font-black text-lg">+{films.length - 8}</span>
-                          <span className="text-gray-500 text-xs">{pick(locale, 'المزيد', 'more', 'más')}</span>
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )
-        })}
+      <main id="main-content" className="flex-1">
+        <PageHead title={pick(locale, 'أفلام حول العالم', 'Movies Around the World', 'Cine del mundo')} sub={pick(locale, `${movies.length} فيلم من ${groups.length} لغة`, `${movies.length} films in ${groups.length} languages`, `${movies.length} películas en ${groups.length} idiomas`)} />
+        {Object.keys(REGIONS).flatMap((r) => byRegion[r] ?? []).map(({ lang, info, films }) => (
+          <Rail key={lang} locale={locale} title={isRTL ? info.country_ar : info.country} href={films.length > 14 ? `/${locale}/movies?lang=${lang}` : undefined} more={`${pick(locale, 'الكل', 'All', 'Todas')} (${films.length})`}>
+            {films.slice(0, 14).map((m) => <MovieCard key={m.slug} movie={m} locale={locale} />)}
+          </Rail>
+        ))}
       </main>
       <Footer locale={locale} />
     </>

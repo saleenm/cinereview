@@ -1,8 +1,10 @@
+import { pick } from '@/lib/pick'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Link from 'next/link'
 import { Metadata } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import PageHead from '@/components/PageHead'
 import { getAvailableYears, getMovies } from '@/lib/movies'
 import { LOCALES } from '@/lib/types'
 import { localizedAlternates } from '@/lib/site'
@@ -39,16 +41,13 @@ export default async function BestOfPage({ params }: Props) {
   return (
     <>
       <Header locale={locale} />
-      <main className="max-w-4xl mx-auto px-4 py-10">
-        <div className="mb-8">
-          <h1 className="text-3xl font-black text-white mb-1">📅 {t('yearsTitle')}</h1>
-          <p className="text-gray-500">{t('subtitle')}</p>
-        </div>
+      <main id="main-content" className="flex-1">
+        <PageHead title={t('yearsTitle')} sub={t('subtitle')} />
 
-        <div className="space-y-8">
+        <div className="mx-auto max-w-7xl space-y-8 px-4">
           {Array.from(decades.entries()).sort((a, b) => b[0] - a[0]).map(([decade, decadeYears]) => (
             <div key={decade}>
-              <h2 className="text-lg font-bold text-amber-400 mb-3">{decade}s</h2>
+              <h2 className="mb-3 font-display text-3xl">{decade}s</h2>
               <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3">
                 {decadeYears.sort((a, b) => b - a).map((year) => {
                   const count = yearCounts.get(year) ?? 0
@@ -59,7 +58,7 @@ export default async function BestOfPage({ params }: Props) {
                       className="group flex flex-col items-center justify-center p-3 bg-gray-900 border border-gray-800 rounded-xl hover:border-amber-500/40 hover:bg-gray-800 transition-all"
                     >
                       <span className="text-white font-bold text-lg group-hover:text-amber-400 transition-colors">{year}</span>
-                      <span className="text-xs text-gray-600">{count} {t('title').split(' ')[0]}</span>
+                      <span className="text-xs text-gray-600">{count} {pick(locale, 'فيلم', 'films', 'películas')}</span>
                     </Link>
                   )
                 })}

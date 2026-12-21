@@ -7,6 +7,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import PageHead from '@/components/PageHead'
 import { createMovieList } from '@/lib/supabase'
 
 interface Movie {
@@ -84,22 +85,21 @@ export default function CreateListPage() {
   return (
     <>
       <Header locale={locale} />
-      <main className="max-w-3xl mx-auto px-4 py-10">
-        <h1 className="text-3xl font-black text-white mb-2">📋 {L('pageTitle')}</h1>
-        <p className="text-gray-500 mb-8">{pick(locale, 'أنشئ قائمة أفلام وشاركها مع أصدقائك', 'Build a film list and share it with friends', 'Crea una lista de películas y compártela con amigos')}</p>
+      <main id="main-content" className="flex-1">
+        <PageHead title={L("pageTitle")} sub={<>{pick(locale, 'أنشئ قائمة أفلام وشاركها مع أصدقائك', 'Build a film list and share it with friends', 'Crea una lista de películas y compártela con amigos')}</>} />
+        <div className="mx-auto max-w-7xl px-4"><div className="max-w-2xl">
 
         {shareUrl ? (
-          <div className="bg-gray-900 border border-green-500/30 rounded-2xl p-8 text-center">
-            <div className="text-5xl mb-4">🎉</div>
+          <div className="bg-gray-900 rounded-2xl p-6">
             <p className="text-white font-bold text-lg mb-4">{L('shareMsg')}</p>
             <div className="flex gap-2 items-center bg-gray-800 rounded-xl px-4 py-3 mb-4">
               <span className="text-amber-400 text-sm flex-1 truncate">{shareUrl}</span>
               <button onClick={copyUrl} className="px-3 py-1.5 bg-amber-500 text-gray-950 font-bold text-xs rounded-lg hover:bg-amber-400 transition-colors flex-shrink-0">
-                {copied ? L('copied') : '📋'}
+                {copied ? L('copied') : pick(locale, 'نسخ', 'Copy', 'Copiar')}
               </button>
             </div>
             <Link href={shareUrl.replace(window.location.origin, '')} className="text-amber-400 hover:underline text-sm">
-              {pick(locale, 'عرض القائمة', 'View List', 'Ver lista')} →
+              {pick(locale, 'عرض القائمة', 'View List', 'Ver lista')}
             </Link>
           </div>
         ) : (
@@ -109,14 +109,14 @@ export default function CreateListPage() {
               <input
                 value={name}
                 onChange={e => setName(e.target.value)}
-                placeholder={L('namePlaceholder')}
+                placeholder={L('namePlaceholder')} aria-label={L('namePlaceholder')}
                 maxLength={80}
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:border-amber-500 transition-colors"
               />
               <textarea
                 value={desc}
                 onChange={e => setDesc(e.target.value)}
-                placeholder={L('descPlaceholder')}
+                placeholder={L('descPlaceholder')} aria-label={L('descPlaceholder')}
                 rows={2}
                 maxLength={300}
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:border-amber-500 transition-colors resize-none"
@@ -128,7 +128,7 @@ export default function CreateListPage() {
               <input
                 value={q}
                 onChange={e => setQ(e.target.value)}
-                placeholder={L('searchPlaceholder')}
+                placeholder={L('searchPlaceholder')} aria-label={L('searchPlaceholder')}
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:border-amber-500 transition-colors"
               />
               {results.length > 0 && (
@@ -139,7 +139,7 @@ export default function CreateListPage() {
                       <Image src={m.poster_url || '/placeholder.jpg'} alt={m.title} width={28} height={40} className="rounded object-cover flex-shrink-0" />
                       <div>
                         <p className="text-white font-medium">{locale === 'ar' ? m.title_ar : m.title}</p>
-                        <p className="text-gray-500 text-xs">{m.year} · ★ {m.rating_overall}</p>
+                        <p className="text-gray-500 text-xs">{m.year} · {m.rating_overall}</p>
                       </div>
                     </button>
                   ))}
@@ -160,7 +160,7 @@ export default function CreateListPage() {
                         <p className="text-white text-xs font-semibold truncate">{locale === 'ar' ? m.title_ar : m.title}</p>
                         <p className="text-gray-500 text-xs">{m.year}</p>
                       </div>
-                      <button onClick={() => removeMovie(m.slug)} className="text-gray-600 hover:text-red-400 transition-colors text-xs">✕</button>
+                      <button onClick={() => removeMovie(m.slug)} className="text-gray-600 size-11 hover:text-white" aria-label={pick(locale, "إزالة", "Remove", "Quitar")}>✕</button>
                     </div>
                   ))}
                 </div>
@@ -172,12 +172,13 @@ export default function CreateListPage() {
             <button
               onClick={handleCreate}
               disabled={loading}
-              className="w-full py-3 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-gray-950 font-black rounded-xl transition-colors"
+              className="btn-yellow w-full disabled:opacity-50"
             >
-              {loading ? '...' : `✨ ${L('createBtn')}`}
+              {loading ? '...' : L('createBtn')}
             </button>
           </div>
         )}
+        </div></div>
       </main>
       <Footer locale={locale} />
     </>

@@ -37,7 +37,6 @@ export default function WhereToWatch({ title, year, locale = 'en' }: Props) {
   return (
     <div className="bg-gray-900/70 border border-gray-800/50 rounded-2xl p-5" dir={isRTL ? 'rtl' : 'ltr'}>
       <div className="flex items-center gap-2 mb-1">
-        <span className="text-base">📺</span>
         <h3 className="font-black text-white text-sm">{label}</h3>
       </div>
       <p className="text-gray-500 text-xs mb-4 ms-7">{sublabel}</p>
@@ -70,7 +69,7 @@ export default function WhereToWatch({ title, year, locale = 'en' }: Props) {
         })}
       </div>
 
-      <p className="text-gray-700 text-[10px] mt-3 text-center">
+      <p className="text-gray-700 text-xs mt-3 text-center">
         {pick(locale, 'الروابط خارجية — قد يتطلب بعضها اشتراكاً مدفوعاً', 'External links — some may require a paid subscription', 'Enlaces externos; algunos requieren suscripción')}
       </p>
     </div>

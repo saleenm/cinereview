@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Clapperboard } from 'lucide-react'
 
 interface Props {
   src: string
@@ -16,10 +17,10 @@ export default function BlogImage({ src, alt, className }: Props) {
   if (broken || !src) {
     return (
       <div
-        className={`absolute inset-0 bg-gradient-to-br from-gray-800 via-gray-900 to-gray-950 flex items-center justify-center ${className ?? ''}`}
+        className={`absolute inset-0 bg-velvet-deep flex items-center justify-center ${className ?? ''}`}
         aria-label={alt}
       >
-        <span className="text-4xl opacity-30">🎬</span>
+        <Clapperboard size={34} className="text-white/40" aria-hidden />
       </div>
     )
   }

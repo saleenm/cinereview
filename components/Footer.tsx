@@ -1,50 +1,37 @@
 'use client'
 
-import { pick } from '@/lib/pick'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { pick } from '@/lib/pick'
+import { GENRE_KEYS } from '@/lib/types'
 import NewsletterForm from './NewsletterForm'
 
-interface Props { locale: string }
-
-export default function Footer({ locale }: Props) {
+export default function Footer({ locale }: { locale: string }) {
   const t = useTranslations('footer')
   const ts = useTranslations('site')
   const tn = useTranslations('nav')
-
+  const tg = useTranslations('genres')
+  const base = `/${locale}`
+  const cols = [
+    { title: tn('genres'), wide: true, links: GENRE_KEYS.map((g) => [`${base}/genre/${g}`, tg(g)]) },
+    { title: ts('name'), links: [[`${base}/movies`, tn('movies')], [`${base}/actors`, tn('actors')], [`${base}/directors`, tn('directors')], [`${base}/top-rated`, tn('topRated')], [`${base}/blog`, tn('blog')], [`${base}/about`, pick(locale, 'من نحن', 'About', 'Quiénes somos')], [`${base}/privacy`, pick(locale, 'الخصوصية', 'Privacy', 'Privacidad')]] },
+  ]
   return (
-    <footer className="border-t border-gray-800 bg-gray-950 mt-auto">
-      {process.env.NEXT_PUBLIC_NEWSLETTER === '1' && (
-        <>
-          <div className="max-w-2xl mx-auto px-4 py-8">
-            <NewsletterForm locale={locale} />
-          </div>
-          <div className="border-t border-gray-800/50" />
-        </>
-      )}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🎬</span>
-            <div>
-              <p className="font-black text-white gold-text">{ts('name')}</p>
-              <p className="text-xs text-gray-500">{ts('tagline')}</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap justify-center gap-4 text-sm text-gray-500">
-            <Link href={`/${locale}`} className="hover:text-gray-300 transition-colors">{tn('home')}</Link>
-            <Link href={`/${locale}/movies`} className="hover:text-gray-300 transition-colors">{tn('movies')}</Link>
-            <Link href={`/${locale}/top-rated`} className="hover:text-gray-300 transition-colors">{tn('topRated')}</Link>
-            <Link href={`/${locale}/blog`} className="hover:text-gray-300 transition-colors">{tn('blog')}</Link>
-            <Link href={`/${locale}/about`} className="hover:text-gray-300 transition-colors">{pick(locale, 'من نحن', 'About', 'Quiénes somos')}</Link>
-            <Link href={`/${locale}/privacy`} className="hover:text-gray-300 transition-colors">{pick(locale, 'الخصوصية', 'Privacy', 'Privacidad')}</Link>
-          </div>
-          <div className="text-center md:text-end">
-            <p className="text-xs text-gray-500">© {new Date().getFullYear()} {ts('name')} · {t('rights')}</p>
-            <p className="text-xs text-gray-600 mt-1">{t('disclaimer')}</p>
-          </div>
+    <footer className="mt-24 bg-velvet-deep text-[#F3D9D6]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_2fr_1fr]">
+        <div>
+          <p className="font-display text-4xl text-white">{ts('name')}</p>
+          <p className="mt-1">{ts('tagline')}</p>
+          {process.env.NEXT_PUBLIC_NEWSLETTER === '1' && <div className="mt-6"><NewsletterForm locale={locale} /></div>}
         </div>
+        {cols.map((c) => (
+          <nav key={c.title} aria-label={c.title}>
+            <h2 className="font-bold text-white">{c.title}</h2>
+            <ul className={`mt-1 ${c.wide ? 'grid grid-cols-2 sm:grid-cols-3' : 'grid grid-cols-2 md:block'}`}>{c.links.map(([href, label]) => <li key={href}><Link href={href} className="flex min-h-11 items-center underline-offset-4 hover:text-white hover:underline">{label}</Link></li>)}</ul>
+          </nav>
+        ))}
       </div>
+      <div className="mx-auto max-w-7xl px-4 pb-10 text-sm"><p>{t('disclaimer')}</p><p>© {new Date().getFullYear()} {ts('name')} · {t('rights')}</p></div>
     </footer>
   )
 }

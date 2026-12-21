@@ -1,9 +1,11 @@
 'use client'
 
+import PageHead from '@/components/PageHead'
+import MovieCard from '@/components/MovieCard'
+
 import { pick } from '@/lib/pick'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 
 const FALLBACK_POSTER = 'https://image.tmdb.org/t/p/w500/wwemzKWzjKYJFfCeiB57q3r4Bcm.png'
 
@@ -16,20 +18,6 @@ interface Movie {
   rating_overall: number
 }
 
-function WatchlistImage({ src, alt }: { src: string; alt: string }) {
-  const [imgSrc, setImgSrc] = useState(src || FALLBACK_POSTER)
-  return (
-    <Image
-      src={imgSrc}
-      alt={alt}
-      fill
-      className="object-cover group-hover:scale-105 transition-transform duration-300"
-      sizes="(max-width:640px) 50vw, 25vw"
-      onError={() => setImgSrc(FALLBACK_POSTER)}
-      unoptimized={imgSrc.includes('wikimedia') || imgSrc.includes('imgur')}
-    />
-  )
-}
 
 export default function WatchlistPageClient({ locale }: { locale: string }) {
   const [movies, setMovies] = useState<Movie[]>([])
@@ -51,56 +39,28 @@ export default function WatchlistPageClient({ locale }: { locale: string }) {
     setMovies((prev) => prev.filter((m) => m.slug !== slug))
   }
 
-  if (!loaded) return (
-    <main className="max-w-4xl mx-auto px-4 py-16 text-center text-gray-500">Loading...</main>
-  )
+  if (!loaded) return <main className="min-h-[60vh] flex-1" />
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-10">
-      <div className="mb-8">
-        <h1 className="text-3xl font-black text-white mb-1">
-          {pick(locale, '★ قائمة المشاهدة', '★ Watchlist', '★ Mi lista')}
-        </h1>
-        <p className="text-gray-500 text-sm">
-          {movies.length} {pick(locale, 'فيلم', 'films', 'películas')}
-        </p>
+    <main id="main-content" className="flex-1">
+      <PageHead title={pick(locale, 'قائمة المشاهدة', 'Watchlist', 'Mi lista')} sub={movies.length ? `${movies.length} ${pick(locale, 'فيلم', 'films', 'películas')}` : undefined} />
+      <div className="mx-auto max-w-7xl px-4">
+        {movies.length === 0 ? (
+          <div className="max-w-lg pb-16">
+            <p className="text-lg text-gray-300">{pick(locale, 'قائمتك فارغة. اضغط «أضف لقائمتي» في صفحة أي فيلم وستجده هنا.', 'Nothing here yet. Tap “Add to list” on any film page and it will wait for you here.', 'Aún no hay nada. Pulsa «Añadir» en la página de una película y aparecerá aquí.')}</p>
+            <Link href={`/${locale}/movies`} className="btn-yellow mt-6">{pick(locale, 'تصفح الأفلام', 'Browse films', 'Ver películas')}</Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {movies.map((m) => (
+              <div key={m.slug}>
+                <MovieCard movie={m} locale={locale} />
+                <button onClick={() => remove(m.slug)} className="min-h-11 text-sm font-semibold text-gray-400 underline underline-offset-4 hover:text-white">{pick(locale, 'إزالة', 'Remove', 'Quitar')}</button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-
-      {movies.length === 0 ? (
-        <div className="text-center py-20">
-          <div className="text-6xl mb-4">🎬</div>
-          <p className="text-gray-500 text-lg mb-6">
-            {pick(locale, 'قائمتك فارغة', 'Your watchlist is empty', 'Tu lista está vacía')}
-          </p>
-          <Link href={`/${locale}/movies`}
-            className="px-6 py-3 bg-amber-500 text-gray-950 rounded-xl font-bold hover:bg-amber-400 transition-colors">
-            {pick(locale, 'تصفح الأفلام', 'Browse Movies', 'Ver películas')}
-          </Link>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-          {movies.map((m) => (
-            <div key={m.slug} className="relative group">
-              <Link href={`/${locale}/movies/${m.slug}`}>
-                <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-gray-800">
-                  <WatchlistImage src={m.poster_url} alt={m.title} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-gray-950/80 to-transparent" />
-                  <div className="absolute bottom-2 start-2 bg-amber-500 text-gray-950 font-black text-xs px-2 py-0.5 rounded-md">★ {m.rating_overall}</div>
-                </div>
-                <p className="mt-2 text-sm font-semibold text-gray-300 truncate">
-                  {isRTL ? m.title_ar : m.title}
-                </p>
-                <p className="text-xs text-gray-600">{m.year}</p>
-              </Link>
-              <button
-                onClick={() => remove(m.slug)}
-                className="absolute top-2 end-2 w-7 h-7 bg-gray-950/80 rounded-full text-red-400 hover:text-red-300 text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
-                title="Remove"
-              >✕</button>
-            </div>
-          ))}
-        </div>
-      )}
     </main>
   )
 }

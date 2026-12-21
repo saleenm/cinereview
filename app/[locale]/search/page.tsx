@@ -1,11 +1,15 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useParams, useSearchParams, useRouter } from 'next/navigation'
-import Link from 'next/link'
-import Image from 'next/image'
+import { useParams, useSearchParams } from 'next/navigation'
+import { pick } from '@/lib/pick'
+import { useTranslations } from 'next-intl'
+import { GENRE_KEYS } from '@/lib/types'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import PageHead from '@/components/PageHead'
+import MovieCard from '@/components/MovieCard'
+import GenreIcon from '@/components/GenreIcon'
 import AdUnit from '@/components/AdUnit'
 
 interface Movie {
@@ -27,12 +31,6 @@ const LABELS: Record<string, Record<string, string>> = {
   noResults:   { ar: 'لا توجد نتائج', en: 'No results found', es: 'Sin resultados' },
 }
 
-const GENRE_ICONS: Record<string, string> = {
-  action:'💥', drama:'🎭', comedy:'😂', thriller:'😨', crime:'🔪', romance:'💕',
-  scifi:'🚀', horror:'👻', animation:'🎨', documentary:'📽️', adventure:'🌍',
-  fantasy:'🧙', history:'📜', biography:'👤', musical:'🎵', mystery:'🔍', war:'⚔️',
-}
-
 const SORT_OPTIONS = [
   { value: 'rating', key: 'rating' },
   { value: 'year_desc', key: 'year' },
@@ -42,9 +40,8 @@ const SORT_OPTIONS = [
 export default function SearchPage() {
   const params = useParams()
   const searchParams = useSearchParams()
-  const router = useRouter()
+  const tg = useTranslations('genres')
   const locale = (params?.locale as string) || 'en'
-  const isRTL = locale === 'ar'
 
   const L = (k: string) => LABELS[k]?.[locale] || LABELS[k]?.en || k
 
@@ -87,127 +84,66 @@ export default function SearchPage() {
     window.history.replaceState({}, '', url.toString())
   }, [q, genre, sort, page, doSearch])
 
-  const GENRES = ['action','drama','comedy','thriller','crime','romance','scifi','horror','animation','documentary','adventure','fantasy','history','biography']
+  const GENRES = GENRE_KEYS
 
   const totalPages = Math.ceil(total / PER_PAGE)
 
   return (
     <>
       <Header locale={locale} />
-      <main className="max-w-7xl mx-auto px-4 py-10">
-        <h1 className="text-3xl font-black text-white mb-6">🔍 {L('title')}</h1>
-
-        {/* Search + Filters */}
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5 mb-8 space-y-4">
-          {/* Search input */}
-          <input
-            value={q}
-            onChange={e => { setQ(e.target.value); setPage(1) }}
-            placeholder={L('placeholder')}
-            autoFocus
-            className="w-full px-5 py-4 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 text-base focus:outline-none focus:border-amber-500 transition-colors"
-          />
-
-          {/* Filters row */}
-          <div className="flex flex-wrap gap-3">
-            {/* Genre pills */}
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => { setGenre(''); setPage(1) }}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${!genre ? 'bg-amber-500 text-gray-950' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}>
-                {L('allGenres')}
-              </button>
-              {GENRES.map(g => (
-                <button key={g} onClick={() => { setGenre(g === genre ? '' : g); setPage(1) }}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${genre === g ? 'bg-amber-500 text-gray-950' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}>
-                  {GENRE_ICONS[g]} {g}
-                </button>
-              ))}
-            </div>
-
-            {/* Sort */}
-            <select
-              value={sort}
-              onChange={e => { setSort(e.target.value); setPage(1) }}
-              className="ms-auto px-3 py-1.5 bg-gray-800 border border-gray-700 rounded-xl text-gray-300 text-xs focus:outline-none focus:border-amber-500">
-              <option value="rating">★ {L('rating')} ↓</option>
-              <option value="year_desc">📅 {L('year')} ↓</option>
-              <option value="year_asc">📅 {L('year')} ↑</option>
-            </select>
-          </div>
+      <main id="main-content" className="flex-1">
+        <PageHead title={L('title')} />
+        <div className="mx-auto max-w-7xl px-4">
+        <input
+          type="search" value={q} autoFocus aria-label={L('placeholder')} placeholder={L('placeholder')}
+          onChange={(e) => { setQ(e.target.value); setPage(1) }}
+          className="bare h-16 w-full rounded-xl bg-gray-800 px-5 text-xl outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-marquee"
+        />
+        <div className="-mx-4 mt-3 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
+          <button onClick={() => { setGenre(''); setPage(1) }} aria-current={!genre || undefined} className="chip">{L('allGenres')}</button>
+          {GENRES.map((g) => <button key={g} onClick={() => { setGenre(g === genre ? '' : g); setPage(1) }} aria-current={genre === g || undefined} className="chip"><GenreIcon g={g} />{tg(g)}</button>)}
         </div>
-
-        {/* Results count */}
-        {!loading && (
-          <p className="text-gray-500 text-sm mb-5">
-            {total} {L('results')} {q && `"${q}"`}
-          </p>
-        )}
-
-        {/* Results grid */}
+        <div className="mb-5 mt-4 flex items-center justify-between gap-4">
+          <p className="text-gray-400" aria-live="polite">{!loading && `${total} ${L('results')}`}</p>
+          <select value={sort} aria-label={L('sortBy')} onChange={(e) => { setSort(e.target.value); setPage(1) }} className="h-11 rounded-lg bg-gray-800 px-3 font-semibold">
+            <option value="rating">{L('rating')}</option>
+            <option value="year_desc">{pick(locale, 'الأحدث', 'Newest', 'Más recientes')}</option>
+            <option value="year_asc">{pick(locale, 'الأقدم', 'Oldest', 'Más antiguas')}</option>
+          </select>
+        </div>
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {Array.from({ length: 12 }).map((_, i) => (
-              <div key={i} className="aspect-[2/3] bg-gray-900 rounded-xl animate-pulse" />
-            ))}
-          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">{Array.from({ length: 12 }, (_, i) => <span key={i} className="poster animate-pulse" />)}</div>
         ) : results.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-5xl mb-4">🎬</div>
-            <p className="text-gray-500">{L('noResults')}</p>
-          </div>
+          <p className="py-20 text-center text-lg text-gray-400">{L('noResults')}</p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {results.map(m => (
-              <Link key={m.slug} href={`/${locale}/movies/${m.slug}`} className="group">
-                <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-gray-900">
-                  <Image
-                    src={m.poster_url || '/placeholder.jpg'}
-                    alt={isRTL ? m.title_ar : m.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-transparent to-transparent" />
-                  <div className="absolute top-2 end-2 px-1.5 py-0.5 bg-amber-500 text-gray-950 font-black text-xs rounded-lg">
-                    {m.rating_overall}
-                  </div>
-                  <div className="absolute bottom-2 start-2 end-2">
-                    <p className="text-white font-bold text-xs leading-tight line-clamp-2">
-                      {isRTL ? m.title_ar : m.title}
-                    </p>
-                    <p className="text-gray-400 text-xs mt-0.5">{m.year}</p>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">{results.map((m) => <MovieCard key={m.slug} movie={m} locale={locale} />)}</div>
         )}
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex justify-center items-center gap-2 mt-10">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
             <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-              className="px-4 py-2 bg-gray-800 text-white rounded-xl disabled:opacity-40 hover:bg-gray-700 transition-colors text-sm">
-              {isRTL ? '→' : '←'}
+              className="btn-ghost disabled:opacity-40">
+              {pick(locale, 'السابق', 'Previous', 'Anterior')}
             </button>
-            {Array.from({ length: Math.min(7, totalPages) }, (_, i) => {
-              const p = page <= 4 ? i + 1 : page >= totalPages - 3 ? totalPages - 6 + i : page - 3 + i
+            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+              const p = page <= 3 ? i + 1 : page >= totalPages - 2 ? totalPages - 4 + i : page - 2 + i
               if (p < 1 || p > totalPages) return null
               return (
                 <button key={p} onClick={() => setPage(p)}
-                  className={`w-9 h-9 rounded-xl text-sm font-bold transition-colors ${page === p ? 'bg-amber-500 text-gray-950' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}>
+                  className={`size-11 rounded-xl font-bold transition-colors ${page === p ? 'bg-amber-500 text-gray-950' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}>
                   {p}
                 </button>
               )
             })}
             <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-              className="px-4 py-2 bg-gray-800 text-white rounded-xl disabled:opacity-40 hover:bg-gray-700 transition-colors text-sm">
-              {isRTL ? '←' : '→'}
+              className="btn-ghost disabled:opacity-40">
+              {pick(locale, 'التالي', 'Next', 'Siguiente')}
             </button>
           </div>
         )}
         <AdUnit slot="6543210987" format="horizontal" className="mt-8 rounded-xl overflow-hidden" />
+        </div>
       </main>
       <Footer locale={locale} />
     </>

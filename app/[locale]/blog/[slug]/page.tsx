@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function formatDate(dateStr: string, locale: string) {
-  return new Date(dateStr).toLocaleDateString(locale === 'ar' ? 'ar-SA-u-ca-gregory' : locale, {
+  return new Date(dateStr).toLocaleDateString(locale === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : locale, {
     day: 'numeric', month: 'long', year: 'numeric',
   })
 }
@@ -145,59 +145,25 @@ export default async function BlogPostPage({ params }: Props) {
     <>
       <ArticleJsonLd post={post} d={d} locale={locale} slug={slug} />
       <Header locale={locale} />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
 
-        {/* ── HERO IMAGE ── */}
-        <div className="relative h-72 md:h-96 overflow-hidden bg-gray-900">
-          <BlogImage
-            src={post.image}
-            alt={d.title}
-            className="object-cover"
-            priority
-            sizes="100vw"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/60 to-gray-950/20" />
-
-          {/* Back link */}
-          <div className="absolute top-4 start-4">
-            <Link href={`/${locale}/blog`}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-900/80 border border-gray-700 text-sm text-gray-300 hover:text-white transition-colors backdrop-blur-sm">
-              {t('backToBlog')}
-            </Link>
-          </div>
-
-          {/* Category badge */}
-          <div className="absolute bottom-4 start-4">
-            <span className="px-3 py-1 rounded-full bg-amber-500 text-gray-950 text-xs font-black">
-              {d.category}
-            </span>
-          </div>
+        <div className="mx-auto max-w-7xl px-4 pt-6">
+          <Link href={`/${locale}/blog`} className="inline-flex min-h-11 items-center font-semibold text-gray-400 underline-offset-4 hover:text-white hover:underline">{t('backToBlog')}</Link>
+          <h1 className="max-w-4xl font-display text-[clamp(2.3rem,8vw,4.4rem)] text-white">{d.title}</h1>
+          <p className="mt-3 max-w-2xl text-lg text-gray-400">{d.description}</p>
+          <p className="mt-2 text-sm text-gray-500">{d.category} · {formatDate(post.date, locale)} · {post.readTime} {t('readTime')}</p>
+          <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-2xl bg-gray-900 md:aspect-[21/9]"><BlogImage src={post.image} alt={d.title} className="object-cover" priority sizes="100vw" /></div>
         </div>
 
-        <div className="max-w-5xl mx-auto px-4 -mt-10 relative pb-16">
-          <div className="grid lg:grid-cols-3 gap-8">
-
-            {/* ── ARTICLE ── */}
-            <article className="lg:col-span-2">
-              {/* Title */}
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-6">
-                <h1 className="text-2xl md:text-3xl font-black text-white leading-tight mb-3">
-                  {d.title}
-                </h1>
-                <p className="text-gray-400 mb-4">{d.description}</p>
-                <div className="flex items-center gap-4 text-xs text-gray-500 border-t border-gray-800 pt-4">
-                  <span>📅 {formatDate(post.date, locale)}</span>
-                  <span>🕒 {post.readTime} {t('readTime')}</span>
-                  <span>✍️ CineReview</span>
-                </div>
-              </div>
-
+        <div className="mx-auto max-w-7xl px-4 pt-10">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <article className="min-w-0">
               {/* Ad — before content */}
               <AdUnit slot="4567890123" format="horizontal" className="rounded-xl overflow-hidden mb-6" />
 
               {/* Content */}
               <div
-                className="bg-gray-900 border border-gray-800 rounded-2xl p-6 prose-invert"
+                className="article max-w-[44rem]"
                 dangerouslySetInnerHTML={{ __html: htmlContent }}
               />
 
@@ -220,16 +186,16 @@ export default async function BlogPostPage({ params }: Props) {
             </article>
 
             {/* ── SIDEBAR ── */}
-            <aside className="space-y-5 lg:sticky lg:top-20 lg:self-start">
+            <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
 
               {/* Sidebar Ad */}
               <AdUnit slot="1234567890" format="rectangle" className="rounded-xl overflow-hidden" />
 
               {/* Related Movie */}
               {relatedMovie && (
-                <div className="bg-gray-900 border border-amber-500/20 rounded-xl p-5">
-                  <h3 className="font-bold text-amber-400 text-xs uppercase tracking-wide mb-3">
-                    🎬 {t('relatedFilm')}
+                <div className="">
+                  <h3 className="mb-3 font-display text-2xl">
+                    {t('relatedFilm')}
                   </h3>
                   <Link href={`/${locale}/movies/${relatedMovie.slug}`}
                     className="group flex gap-3 items-start">
@@ -245,16 +211,16 @@ export default async function BlogPostPage({ params }: Props) {
                         {isRTL ? relatedMovie.title_ar : relatedMovie.title}
                       </p>
                       <p className="text-gray-500 text-xs mt-1">{relatedMovie.year}</p>
-                      <p className="text-amber-400 font-black text-sm mt-1">★ {relatedMovie.rating_overall}</p>
+                      <p className="text-amber-400 font-black text-sm mt-1">{relatedMovie.rating_overall}</p>
                     </div>
                   </Link>
                 </div>
               )}
 
               {/* More Articles */}
-              <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <h3 className="font-bold text-white text-xs uppercase tracking-wide mb-4">
-                  📚 {pick(locale, 'مقالات أخرى', 'More Articles', 'Más artículos')}
+              <div className="">
+                <h3 className="mb-4 mt-8 font-display text-2xl">
+                  {pick(locale, 'مقالات أخرى', 'More Articles', 'Más artículos')}
                 </h3>
                 <div className="space-y-4">
                   {morePosts.map((p) => {

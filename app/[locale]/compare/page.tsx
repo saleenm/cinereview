@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import PageHead from '@/components/PageHead'
 
 interface Movie {
   slug: string; title: string; title_ar: string; year: number
@@ -46,7 +47,7 @@ function SearchMovie({ onSelect, locale, label }: { onSelect: (m: Movie) => void
               <Image src={m.poster_url || '/placeholder.jpg'} alt={m.title} width={28} height={40} className="rounded object-cover flex-shrink-0" />
               <div>
                 <p className="text-white font-medium">{locale === 'ar' ? m.title_ar : m.title}</p>
-                <p className="text-gray-500 text-xs">{m.year} · ★ {m.rating_overall}</p>
+                <p className="text-gray-500 text-xs">{m.year} · {m.rating_overall}</p>
               </div>
             </button>
           ))}
@@ -100,29 +101,16 @@ export default function ComparePage() {
   return (
     <>
       <Header locale={locale} />
-      <main style={{ background: '#030712' }}>
-        {/* Hero */}
-        <section className="border-b border-gray-800/50"
-          style={{ background: 'radial-gradient(ellipse 100% 200% at 50% 0%, rgba(245,158,11,0.06) 0%, transparent 60%), #0a0e17' }}>
-          <div className="max-w-6xl mx-auto px-4 py-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 text-xs font-bold mb-4">
-              <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path d="M18 20V10M12 20V4M6 20v-6"/>
-              </svg>
-              {L('title')}
-            </div>
-            <h1 className="text-3xl md:text-4xl font-black text-white mb-2">{L('title')}</h1>
-            <p className="text-gray-400">{pick(locale, 'قارن بين 2 أو 3 أفلام جنبًا إلى جنب', 'Compare 2 or 3 films side by side', 'Compara 2 o 3 películas')}</p>
-          </div>
-        </section>
+      <main id="main-content" className="flex-1">
+        <PageHead title={L('title')} sub={pick(locale, 'قارن بين فيلمين أو ثلاثة جنبًا إلى جنب', 'Compare 2 or 3 films side by side', 'Compara 2 o 3 películas')} />
 
-        <div className="max-w-6xl mx-auto px-4 py-8">
+        <div className="mx-auto max-w-7xl px-4">
           {/* Search slots */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
             {[0, 1, 2].map((idx) => (
               <div key={idx}>
                 {movies[idx] ? (
-                  <div className="bg-gray-900/80 border border-amber-500/30 rounded-2xl overflow-hidden shine-card">
+                  <div className="bg-gray-900/80 border border-amber-500/30 rounded-2xl overflow-hidden">
                     <div className="relative h-44">
                       <Image src={(movies[idx] as Movie).poster_url} alt={(movies[idx] as Movie).title} fill className="object-cover opacity-50" />
                       <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/60 to-transparent" />
@@ -138,7 +126,7 @@ export default function ComparePage() {
                       </div>
                       <button
                         onClick={() => setMovies(prev => { const n = [...prev]; n[idx] = null; return n })}
-                        className="absolute top-2 end-2 w-7 h-7 bg-gray-950/80 border border-gray-700 rounded-full text-gray-400 hover:text-white text-xs flex items-center justify-center transition-colors"
+                        aria-label={pick(locale, "إزالة", "Remove", "Quitar")} className="absolute end-1 top-1 grid size-11 place-items-center rounded-full bg-void/80 hover:bg-void"
                       >✕</button>
                     </div>
                   </div>
@@ -161,7 +149,7 @@ export default function ComparePage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-800">
-                      <th className="px-5 py-4 text-start text-gray-500 font-medium text-xs uppercase tracking-wider w-36">
+                      <th className="px-5 py-4 text-start text-gray-500 font-medium text-xs w-36">
                         {pick(locale, 'المعيار', 'Criterion', 'Criterio')}
                       </th>
                       {filled.map((m) => (

@@ -1,190 +1,92 @@
 'use client'
 
-import { pick } from '@/lib/pick'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { usePathname, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef } from 'react'
+import { ChevronDown, Clapperboard, House, Menu, Search, UsersRound, X } from 'lucide-react'
+import { pick } from '@/lib/pick'
 import { LOCALES, LOCALE_NAMES } from '@/lib/types'
-import SearchBar from './SearchBar'
+import SearchDialog, { openSearch } from './SearchDialog'
 import UserMenu from './UserMenu'
 
-interface Props { locale: string }
+/** A film frame with two sprocket holes and a star */
+export function Logo() {
+  return (
+    <svg width="38" height="34" viewBox="0 0 38 34" aria-hidden>
+      <rect width="38" height="34" rx="6" fill="#A3121F" />
+      {[5, 13, 21].map((y) => <g key={y} fill="#130D0E"><rect x="3" y={y} width="4" height="5" rx="1" /><rect x="31" y={y} width="4" height="5" rx="1" /></g>)}
+      <path d="m19 6 3.2 6.9 7.5.9-5.5 5.2 1.4 7.4L19 22.8l-6.6 3.6 1.4-7.4-5.5-5.2 7.5-.9Z" fill="#FFC93C" />
+    </svg>
+  )
+}
 
-// ── Minimal SVG icons ────────────────────────────────────────────
-function IconFilm()    { return <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5m10 0h5M2 15h5m10 0h5"/></svg> }
-function IconStar()    { return <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> }
-function IconPen()     { return <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> }
-function IconGrid()    { return <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> }
-function IconChevron() { return <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg> }
-function IconHome()    { return <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg> }
-function IconMenu()    { return <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg> }
-function IconClose()   { return <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg> }
-function IconGlobe()   { return <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> }
-
-export default function Header({ locale }: Props) {
+export default function Header({ locale }: { locale: string }) {
   const t = useTranslations('nav')
   const ts = useTranslations('site')
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [langOpen, setLangOpen] = useState(false)
-  const [exploreOpen, setExploreOpen] = useState(false)
   const pathname = usePathname()
-  const router = useRouter()
-  const isRTL = locale === 'ar'
-
-  const switchLocale = (newLocale: string) => {
-    const segments = pathname.split('/')
-    segments[1] = newLocale
-    window.location.href = segments.join('/')
-  }
-
-  const isActive = (href: string) =>
-    pathname === href || (href !== `/${locale}` && pathname.startsWith(href))
-
-  const primaryNav = [
-    { href: `/${locale}`,          label: t('home'),      icon: <IconHome /> },
-    { href: `/${locale}/movies`,   label: t('movies'),    icon: <IconFilm /> },
-    { href: `/${locale}/top-rated`,label: t('topRated'),  icon: <IconStar /> },
-    { href: `/${locale}/blog`,     label: t('blog'),      icon: <IconPen /> },
+  const sheet = useRef<HTMLDialogElement>(null)
+  const more = useRef<HTMLDetailsElement>(null)
+  const base = `/${locale}`
+  const on = (p: string) => pathname === p || (p !== base && pathname.startsWith(p))
+  const main = [
+    [`${base}/movies`, t('movies')], [`${base}/top-rated`, t('topRated')], [`${base}/actors`, t('actors')], [`${base}/directors`, t('directors')], [`${base}/blog`, t('blog')],
   ]
-
-  const exploreLinks = [
-    { href: `/${locale}/new`,         label: t('newMovies') },
-    { href: `/${locale}/streaming`,   label: t('streaming') },
-    { href: `/${locale}/genre/all`,   label: t('genres') },
-    { href: `/${locale}/directors`,   label: t('directors') },
-    { href: `/${locale}/actors`,      label: t('actors') },
-    { href: `/${locale}/compare`,     label: t('compare') },
-    { href: `/${locale}/movie-of-day`,label: t('movieOfDay') },
-    { href: `/${locale}/map`,         label: t('worldMap') },
-    { href: `/${locale}/watchlist`,   label: t('watchlist') },
-    { href: `/${locale}/list/create`, label: t('myList') },
+  const rest = [
+    [`${base}/genre/all`, t('genres')], [`${base}/new`, t('newMovies')], [`${base}/streaming`, t('streaming')], [`${base}/movie-of-day`, t('movieOfDay')],
+    [`${base}/compare`, t('compare')], [`${base}/map`, t('worldMap')], [`${base}/watchlist`, t('watchlist')], [`${base}/list/create`, t('myList')],
   ]
+  const swap = (l: string) => pathname.replace(base, `/${l}`)
 
-  const allMobileLinks = [...primaryNav.map(l => ({ href: l.href, label: l.label })), ...exploreLinks]
+  useEffect(() => {
+    const away = (e: Event) => { if (more.current?.open && !more.current.contains(e.target as Node)) more.current.open = false }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && more.current) more.current.open = false }
+    addEventListener('pointerdown', away); addEventListener('keydown', esc)
+    return () => { removeEventListener('pointerdown', away); removeEventListener('keydown', esc) }
+  }, [])
+
+  const Lang = () => <>{LOCALES.filter((l) => l !== locale).map((l) => <a key={l} href={swap(l)} lang={l} hrefLang={l} className="grid min-h-11 place-items-center px-2 text-sm font-semibold text-gray-300 hover:text-white">{LOCALE_NAMES[l]}</a>)}</>
+  const tab = (href: string, label: string, Icon: typeof House) => <Link href={href} aria-current={on(href) ? 'page' : undefined} className="tab"><span><Icon size={21} aria-hidden /></span>{label}</Link>
 
   return (
-    <header className="sticky top-0 z-50 glass-card border-b border-gray-800/60" role="banner">
-      <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-
-        {/* ── Logo ── */}
-        <Link href={`/${locale}`} className="flex items-center gap-2.5 flex-shrink-0 group">
-          <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/30 group-hover:shadow-amber-500/50 transition-all">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
-              <path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z" opacity="0.4"/>
-              <rect x="2" y="2" width="20" height="20" rx="2" stroke="white" strokeWidth="2" fill="none"/>
-              <circle cx="12" cy="12" r="4" fill="white"/>
-            </svg>
-          </div>
-          <span className="font-black text-white text-lg hidden sm:block gold-text tracking-tight">{ts('name')}</span>
-        </Link>
-
-        {/* ── Desktop Primary Nav ── */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label={pick(locale, 'التنقل الرئيسي', 'Main navigation', 'Navegación principal')}>
-          {primaryNav.map((l) => (
-            <Link key={l.href} href={l.href}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                isActive(l.href)
-                  ? 'nav-link-active'
-                  : 'text-gray-400 hover:text-white hover:bg-gray-800/80'
-              }`}>
-              <span className="opacity-70">{l.icon}</span>
-              {l.label}
-            </Link>
-          ))}
-
-          {/* Explore dropdown */}
-          <div className="relative">
-            <button
-              onClick={() => setExploreOpen(!exploreOpen)}
-              onBlur={() => setTimeout(() => setExploreOpen(false), 150)}
-              aria-expanded={exploreOpen}
-              aria-haspopup="true"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/80 transition-all"
-            >
-              <span className="opacity-70"><IconGrid /></span>
-              {pick(locale, 'استكشف', 'Explore', 'Explorar')}
-              <span className={`opacity-60 transition-transform duration-200 ${exploreOpen ? 'rotate-180' : ''}`}>
-                <IconChevron />
-              </span>
-            </button>
-            {exploreOpen && (
-              <div className={`absolute top-full mt-2 ${isRTL ? 'left-0' : 'right-0'} w-48 glass-card border border-gray-700/60 rounded-xl shadow-2xl z-50 py-1 overflow-hidden`}>
-                {exploreLinks.map((l) => (
-                  <Link key={l.href} href={l.href}
-                    className="block px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-gray-700/60 transition-colors">
-                    {l.label}
-                  </Link>
-                ))}
+    <>
+      <header className="sticky top-0 z-50 bg-void" style={{ viewTransitionName: 'site-header' }}>
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4">
+          <Link href={base} className="flex min-h-11 items-center gap-2.5 font-display text-2xl"><Logo />{ts('name')}</Link>
+          <nav aria-label={pick(locale, 'التنقل الرئيسي', 'Main navigation', 'Navegación principal')} className="ms-6 hidden items-center lg:flex">
+            {main.map(([href, label]) => <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined} className="nav-link">{label}</Link>)}
+            <details ref={more} className="group relative">
+              <summary className="nav-link !flex list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">{pick(locale, 'المزيد', 'More', 'Más')}<ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden /></summary>
+              <div className="absolute start-0 top-full z-50 grid w-80 grid-cols-2 gap-1 rounded-xl bg-gray-800 p-2 shadow-2xl">
+                {rest.map(([href, label]) => <Link key={href} href={href} onClick={() => { if (more.current) more.current.open = false }} className="flex min-h-11 items-center rounded-lg px-3 font-semibold hover:bg-gray-700">{label}</Link>)}
               </div>
-            )}
+            </details>
+          </nav>
+          <div className="ms-auto hidden items-center gap-1 lg:flex">
+            <button onClick={openSearch} className="flex min-h-11 items-center gap-2.5 rounded-lg bg-gray-800 px-4 text-sm font-semibold hover:bg-gray-700"><Search size={17} aria-hidden />{pick(locale, 'بحث', 'Search', 'Buscar')}</button>
+            <Lang />
+            <UserMenu locale={locale} />
           </div>
-        </nav>
-
-        {/* ── Search ── */}
-        <SearchBar locale={locale} />
-
-        <div className="flex items-center gap-2">
-          {/* Language Switcher */}
-          <div className="relative">
-            <button
-              onClick={() => setLangOpen(!langOpen)}
-              onBlur={() => setTimeout(() => setLangOpen(false), 150)}
-              aria-expanded={langOpen}
-              aria-haspopup="listbox"
-              aria-label={pick(locale, 'تغيير اللغة', 'Change language', 'Cambiar idioma')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800/80 hover:bg-gray-700 text-sm text-gray-300 transition-all border border-gray-700/60"
-            >
-              <IconGlobe />
-              <span className="uppercase font-bold text-xs">{locale}</span>
-              <span className={`text-gray-500 transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`}>
-                <IconChevron />
-              </span>
-            </button>
-            {langOpen && (
-              <div className={`absolute top-full mt-2 ${isRTL ? 'left-0' : 'right-0'} glass-card border border-gray-700/60 rounded-xl overflow-hidden shadow-2xl z-50 min-w-40`}>
-                {LOCALES.map((code) => [code, LOCALE_NAMES[code]] as const).map(([code, name]) => (
-                  <button key={code} onClick={() => switchLocale(code)}
-                    className={`w-full px-4 py-2.5 text-sm text-start transition-colors flex items-center justify-between
-                      ${code === locale ? 'text-amber-400 bg-amber-500/10' : 'text-gray-300 hover:bg-gray-700/60 hover:text-white'}`}>
-                    <span>{name}</span>
-                    {code === locale && <span className="text-amber-400">✓</span>}
-                  </button>
-                ))}
-              </div>
-            )}
+          <div className="ms-auto lg:hidden"><UserMenu locale={locale} /></div>
+        </div>
+      </header>
+      <nav aria-label={pick(locale, 'التنقل السريع', 'Quick navigation', 'Navegación rápida')} className="tabbar">
+        {tab(base, t('home'), House)}
+        {tab(`${base}/movies`, t('movies'), Clapperboard)}
+        <button onClick={openSearch} className="tab"><span><Search size={21} aria-hidden /></span>{pick(locale, 'بحث', 'Search', 'Buscar')}</button>
+        {tab(`${base}/actors`, t('actors'), UsersRound)}
+        <button onClick={() => sheet.current?.showModal()} className="tab"><span><Menu size={21} aria-hidden /></span>{pick(locale, 'المزيد', 'More', 'Más')}</button>
+      </nav>
+      <dialog ref={sheet} className="dlg dlg-sheet lg:hidden" aria-label={pick(locale, 'كل الأقسام', 'All sections', 'Todas las secciones')} onClick={(e) => { if (e.target === sheet.current || (e.target as HTMLElement).closest('a')) sheet.current?.close() }}>
+        <div className="p-4">
+          <div className="flex items-center justify-between"><p className="font-display text-2xl">{pick(locale, 'كل الأقسام', 'All sections', 'Secciones')}</p><button onClick={() => sheet.current?.close()} aria-label={pick(locale, 'إغلاق', 'Close', 'Cerrar')} className="grid size-11 place-items-center"><X size={22} /></button></div>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {[...main.slice(1, 2), ...main.slice(3), ...rest].map(([href, label]) => <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined} className="flex min-h-12 items-center rounded-lg bg-gray-800 px-4 font-semibold aria-[current]:bg-velvet">{label}</Link>)}
           </div>
-
-          <UserMenu locale={locale} />
-
-          {/* Mobile menu toggle */}
-          <button onClick={() => setMenuOpen(!menuOpen)}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label={menuOpen ? (pick(locale, 'إغلاق القائمة', 'Close menu', 'Cerrar menú')) : (pick(locale, 'فتح القائمة', 'Open menu', 'Abrir menú'))}
-            className="lg:hidden p-2 rounded-lg bg-gray-800/80 text-gray-300 border border-gray-700/60 hover:bg-gray-700 transition-colors">
-            {menuOpen ? <IconClose /> : <IconMenu />}
-          </button>
+          <div className="mt-3 flex gap-2 border-t border-gray-700 pt-2"><Lang /></div>
         </div>
-      </div>
-
-      {/* ── Mobile Menu ── */}
-      <div id="mobile-menu" role="navigation" aria-label={pick(locale, 'قائمة الجوال', 'Mobile navigation', 'Navegación móvil')}
-        className={`lg:hidden border-t border-gray-800/60 glass-card overflow-hidden transition-all duration-300 ease-out ${
-        menuOpen ? 'max-h-[70vh] opacity-100' : 'max-h-0 opacity-0'
-      }`}>
-        <div className="py-2 overflow-y-auto" style={{ maxHeight: '70vh' }}>
-          {allMobileLinks.map((l, i) => (
-            <Link key={l.href} href={l.href} onClick={() => setMenuOpen(false)}
-              style={{ transitionDelay: menuOpen ? `${i * 25}ms` : '0ms' }}
-              className={`flex items-center px-4 py-3 text-sm border-b border-gray-800/30 last:border-0
-                transition-all duration-200
-                ${isActive(l.href) ? 'text-amber-400 bg-amber-500/5' : 'text-gray-300 hover:text-white hover:bg-gray-800/50'}`}>
-              {l.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-    </header>
+      </dialog>
+      <SearchDialog locale={locale} />
+    </>
   )
 }

@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getMovies } from '@/lib/movies'
+import { personName } from '@/lib/people-ar'
+
+// Arabic is typed without diacritics and with loose hamza, so both sides are reduced to the same form
+const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0655\u0670\u0640]/g, '')
+  .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
 
 export async function GET(req: NextRequest) {
-  const q = req.nextUrl.searchParams.get('q')?.toLowerCase().trim() || ''
+  const q = fold(req.nextUrl.searchParams.get('q')?.trim() || '')
   const genre = req.nextUrl.searchParams.get('genre')?.toLowerCase().trim() || ''
   const limit = Math.min(200, parseInt(req.nextUrl.searchParams.get('limit') || '8'))
 
@@ -15,13 +20,12 @@ export async function GET(req: NextRequest) {
 
   // Filter by query
   if (q.length >= 2) {
-    movies = movies.filter((m) =>
-      m.title.toLowerCase().includes(q) ||
-      m.title_ar.includes(q) ||
-      m.director.toLowerCase().includes(q) ||
-      (m.director_ar && m.director_ar.includes(q)) ||
-      m.cast.some((c) => c.toLowerCase().includes(q))
-    )
+    const hit = (v?: string | null) => !!v && fold(v).includes(q)
+    // Titles first, starting with exact ones, then people
+    const rank = (m: (typeof movies)[number]) => [m.title, m.title_ar].some((v) => v && fold(v) === q) ? 0 : hit(m.title) || hit(m.title_ar) ? 1 : 2
+    movies = movies
+      .filter((m) => hit(m.title) || hit(m.title_ar) || hit(m.director) || hit(m.director_ar) || m.cast.some(hit) || m.cast.some((c) => hit(personName(c, 'ar'))))
+      .map((m) => ({ m, r: rank(m) })).sort((a, b) => a.r - b.r || b.m.rating_overall - a.m.rating_overall).map((x) => x.m)
   } else if (!genre) {
     // No query and no genre — return top rated
     movies = movies.sort((a, b) => b.rating_overall - a.rating_overall)

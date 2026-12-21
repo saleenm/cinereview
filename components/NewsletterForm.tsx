@@ -34,13 +34,11 @@ export default function NewsletterForm({ locale = 'en' }: Props) {
   return (
     <div className="bg-gradient-to-br from-amber-900/20 via-gray-900 to-gray-900 border border-amber-500/20 rounded-2xl p-6">
       <div className="text-center mb-5">
-        <div className="text-3xl mb-2">📧</div>
         <h3 className="font-black text-white text-lg mb-1">{L('title')}</h3>
         <p className="text-gray-400 text-sm">{L('subtitle')}</p>
       </div>
       {sent ? (
         <div className="text-center py-2">
-          <div className="text-2xl mb-1">✅</div>
           <p className="text-green-400 font-semibold">{L('success')}</p>
         </div>
       ) : (

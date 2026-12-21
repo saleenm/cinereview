@@ -37,8 +37,8 @@ interface Props {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mb-6 border border-cine-rule bg-cine-panel p-[26px]">
-      <h2 className="mb-[18px] font-display text-xs uppercase tracking-[0.18em] text-cine-gold">{title}</h2>
+    <div className="mb-10">
+      <h2 className="mb-2 font-display text-2xl">{title}</h2>
       {children}
     </div>
   )
@@ -46,9 +46,9 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 function Fact({ k, v, num }: { k: string; v: string; num?: boolean }) {
   return (
-    <div className="flex justify-between gap-3 border-t border-cine-rule py-[11px] text-sm first-of-type:border-t-0">
-      <dt className="text-cine-ink-faint">{k}</dt>
-      <dd className={`text-end font-semibold text-cine-ink ${num ? 'font-display' : ''}`}>{v}</dd>
+    <div className="flex justify-between gap-3 border-t border-cine-rule py-3 first-of-type:border-t-0">
+      <dt className="text-cine-ink-dim">{k}</dt>
+      <dd className={`text-end font-semibold text-cine-ink ${num ? 'tabular-nums' : ''}`}>{v}</dd>
     </div>
   )
 }
@@ -70,13 +70,13 @@ export default function MovieSidebar({ movie, locale, director, related, labels,
       </Card>
 
       {/* Affiliate: links are generated from the movie title, so every new movie gets them automatically */}
-      <div className="mb-6 border border-cine-gold bg-[linear-gradient(160deg,#1c1611,#14100c)] px-6 py-7 text-center">
+      <div className="mb-10 rounded-2xl bg-cine-panel p-5">
         <p className="mb-[18px] text-sm leading-[1.6] text-cine-ink-dim">{labels.affiliateIntro}</p>
         <a
           href={AFFILIATE_LINKS.primeVideoSearch(movie.title, movie.year)}
           target="_blank"
           rel={AFFILIATE_REL}
-          className="flex w-full items-center justify-center gap-2.5 rounded-[3px] bg-[linear-gradient(135deg,#e8c876,#c9a24b)] px-[30px] py-[15px] text-[15px] font-bold text-[#1a1206] transition-[transform,box-shadow] duration-[250ms] hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(201,162,75,0.25)]"
+          className="btn-yellow w-full"
         >
           {labels.watchOnPrime}
         </a>
@@ -84,17 +84,17 @@ export default function MovieSidebar({ movie, locale, director, related, labels,
           href={AFFILIATE_LINKS.discSearch(movie.title, movie.year)}
           target="_blank"
           rel={AFFILIATE_REL}
-          className="mt-3 flex w-full items-center justify-center gap-2.5 rounded-[3px] border border-cine-rule bg-white/[0.02] px-[30px] py-[13px] text-sm font-bold text-cine-ink transition-colors hover:border-cine-gold hover:text-cine-gold-bright"
+          className="btn-ghost mt-3 w-full"
         >
           {labels.buyDisc}
         </a>
-        <p className="mt-3.5 text-[11px] leading-[1.6] text-cine-ink-faint">{labels.affiliateDisclosure}</p>
+        <p className="mt-3.5 text-xs text-cine-ink-faint">{labels.affiliateDisclosure}</p>
       </div>
 
-      <div className="mb-6 flex items-center justify-between gap-3 border border-cine-rule bg-cine-panel px-[26px] py-4 text-sm">
+      <div className="mb-10 flex items-center justify-between gap-3">
         <span className="text-cine-ink-dim">{labels.geoBlocked}</span>
         <a href={AFFILIATE_LINKS.nordvpn} target="_blank" rel={AFFILIATE_REL} className="font-bold text-cine-gold-bright hover:underline">
-          {labels.tryVpn} →
+          {labels.tryVpn}
         </a>
       </div>
 
@@ -120,14 +120,14 @@ export default function MovieSidebar({ movie, locale, director, related, labels,
               href={`/${locale}/movies/${m.slug}`}
               className="group flex items-center gap-3.5 border-t border-cine-rule py-3 first-of-type:border-t-0 first-of-type:pt-0"
             >
-              <div className="relative h-[70px] w-[52px] flex-shrink-0 overflow-hidden border border-cine-rule bg-cine-panel-2">
+              <div className="relative aspect-[2/3] w-14 flex-shrink-0 overflow-hidden rounded bg-cine-panel-2">
                 {m.poster_url && <Image src={m.poster_url} alt="" fill sizes="52px" className="object-cover" />}
               </div>
               <div>
                 <div className="text-sm font-semibold leading-[1.4] text-cine-ink group-hover:text-cine-gold-bright">
                   {isAr ? m.title_ar : m.title}
                 </div>
-                <div className="mt-[3px] font-display text-xs text-cine-ink-faint">
+                <div className="text-sm text-cine-ink-faint">
                   {m.year} · {m.rating_overall}
                 </div>
               </div>

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { LOCALES } from '@/lib/types'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import PageHead from '@/components/PageHead'
 import { SITE_URL, localizedAlternates } from '@/lib/site'
 import { setRequestLocale } from 'next-intl/server'
 
@@ -67,23 +68,15 @@ export default async function AboutPage({ params }: Props) {
   return (
     <>
       <Header locale={locale} />
-      <main className="flex-1 bg-gray-950">
-        <section className="bg-gray-950 border-b border-gray-800 py-12">
-          <div className="max-w-4xl mx-auto px-4">
-            <h1 className="text-3xl md:text-4xl font-black text-white mb-2">{c.title}</h1>
-            <div className="flex items-center gap-2 text-amber-400 text-sm font-semibold mt-3">
-              <span>🎬</span>
-              <span>CineReview</span>
-            </div>
-          </div>
-        </section>
+      <main id="main-content" className="flex-1">
+        <PageHead title={c.title} />
 
-        <div className="max-w-4xl mx-auto px-4 py-12">
-          <div className="space-y-8">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="max-w-2xl space-y-8">
             {c.sections.map((s, i) => (
-              <div key={i} className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
-                <h2 className="text-xl font-black text-amber-400 mb-3">{s.h}</h2>
-                <p className="text-gray-300 leading-relaxed">{s.p}</p>
+              <div key={i} className="">
+                <h2 className="mb-2 font-display text-3xl">{s.h}</h2>
+                <p className="text-gray-300">{s.p}</p>
               </div>
             ))}
           </div>

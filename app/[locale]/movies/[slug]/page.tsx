@@ -8,6 +8,7 @@ import type { Movie } from '@/lib/types'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import ReviewSection from '@/components/ReviewSection'
+import StarRating from '@/components/StarRating'
 import ShareButton from '@/components/ShareButton'
 import AdUnit from '@/components/AdUnit'
 import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
@@ -199,8 +200,6 @@ export default async function MoviePage({ params }: Props) {
       ]} />
       <Header locale={locale} />
       <div className="relative bg-cine-void text-cine-ink antialiased">
-        {/* Subtle film grain over the whole page */}
-        <div aria-hidden className="pointer-events-none fixed inset-0 z-[500] bg-[radial-gradient(rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[length:3px_3px] opacity-50" />
 
         <main id="main-content">
           <MovieHero
@@ -223,7 +222,7 @@ export default async function MoviePage({ params }: Props) {
             }}
           />
 
-          <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-[72px] px-8 pb-[120px] pt-[90px] min-[881px]:grid-cols-[1fr_340px]">
+          <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-10 px-4 pt-14 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0">
               <MovieReview
                 title={title}
@@ -274,6 +273,8 @@ export default async function MoviePage({ params }: Props) {
                 related: t('related'),
               }}
             >
+              <h2 className="font-display text-2xl">{pick(locale, 'شاهدته؟ قيّمه', 'Seen it? Rate it', '¿La has visto? Puntúala')}</h2>
+              <div className="mb-6"><StarRating movieSlug={movie.slug} /></div>
               <div className="mb-6">
                 <ShareButton title={title} />
               </div>

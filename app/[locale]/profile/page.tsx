@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import type { User } from '@supabase/supabase-js'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
+import { UserRound } from 'lucide-react'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 
@@ -57,15 +58,15 @@ export default function ProfilePage() {
   return (
     <>
       <Header locale={locale} />
-      <main className="max-w-4xl mx-auto px-4 py-10">
+      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-10">
         {/* User card */}
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-8 flex items-center gap-5">
+        <div className="mb-10 flex items-center gap-5">
           {avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatar} alt={name || ''} className="w-20 h-20 rounded-full border-2 border-amber-500/40" />
           ) : (
             <div className="w-20 h-20 rounded-full bg-amber-500/20 border-2 border-amber-500/30 flex items-center justify-center text-3xl">
-              👤
+              <UserRound size={34} aria-hidden />
             </div>
           )}
           <div className="flex-1">
@@ -74,13 +75,13 @@ export default function ProfilePage() {
                 <h1 className="text-2xl font-black text-white">{name}</h1>
                 <p className="text-gray-500 text-sm">{user.email}</p>
                 <div className="flex gap-4 mt-3 text-sm text-gray-400">
-                  <span>★ {watchlist.length} {L('films')}</span>
-                  <span>⭐ {Object.keys(ratings).length} {L('films')}</span>
+                  <span>{watchlist.length} {L('films')}</span>
+                  <span>{Object.keys(ratings).length} {L('films')}</span>
                 </div>
               </>
             ) : (
               <div>
-                <h1 className="text-xl font-black text-white mb-2">{L('title')}</h1>
+                <h1 className="font-display text-3xl mb-2">{L('title')}</h1>
                 <p className="text-gray-500 text-sm mb-4">{L('signInPrompt')}</p>
                 <button
                   onClick={signInWithGoogle}
@@ -96,9 +97,9 @@ export default function ProfilePage() {
 
         <div className="grid md:grid-cols-2 gap-6">
           {/* Watchlist */}
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
-            <h2 className="font-black text-white mb-4 flex items-center gap-2">
-              ★ {L('watchlist')}
+          <div className="">
+            <h2 className="mb-4 font-display text-3xl flex items-center gap-2">
+              {L('watchlist')}
               <span className="text-amber-400 text-sm font-normal">({watchlist.length})</span>
             </h2>
             {watchlist.length === 0 ? (
@@ -108,12 +109,12 @@ export default function ProfilePage() {
                 {watchlist.slice(0, 8).map((slug) => (
                   <Link key={slug} href={`/${locale}/movies/${slug}`}
                     className="block px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-sm text-gray-300 hover:text-white transition-colors truncate">
-                    🎬 {slug.replace(/-/g, ' ')}
+                    {slug.replace(/-/g, ' ')}
                   </Link>
                 ))}
                 {watchlist.length > 8 && (
                   <Link href={`/${locale}/watchlist`} className="text-amber-400 text-xs hover:underline">
-                    +{watchlist.length - 8} more...
+                    +{watchlist.length - 8}
                   </Link>
                 )}
               </div>
@@ -121,9 +122,9 @@ export default function ProfilePage() {
           </div>
 
           {/* Ratings */}
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
-            <h2 className="font-black text-white mb-4 flex items-center gap-2">
-              ⭐ {L('myRatings')}
+          <div className="">
+            <h2 className="mb-4 font-display text-3xl flex items-center gap-2">
+              {L('myRatings')}
               <span className="text-amber-400 text-sm font-normal">({Object.keys(ratings).length})</span>
             </h2>
             {Object.keys(ratings).length === 0 ? (
@@ -134,7 +135,7 @@ export default function ProfilePage() {
                   <Link key={slug} href={`/${locale}/movies/${slug}`}
                     className="flex items-center justify-between px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-sm transition-colors">
                     <span className="text-gray-300 truncate">{slug.replace(/-/g, ' ')}</span>
-                    <span className="text-amber-400 font-bold flex-shrink-0">{'★'.repeat(r)}</span>
+                    <span className="text-amber-400 font-bold flex-shrink-0">{r}/5</span>
                   </Link>
                 ))}
               </div>

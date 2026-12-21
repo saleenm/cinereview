@@ -4,8 +4,8 @@
   "description": "Film guide in Arabic, English and Spanish",
   "start_url": "/ar",
   "display": "standalone",
-  "background_color": "#030712",
-  "theme_color": "#f59e0b",
+  "background_color": "#130D0E",
+  "theme_color": "#130D0E",
   "orientation": "portrait-primary",
   "icons": [
     {

@@ -1,5 +1,7 @@
 'use client'
 
+import { Bookmark, BookmarkCheck } from 'lucide-react'
+
 import { useEffect, useState } from 'react'
 
 interface Props {
@@ -32,13 +34,9 @@ export default function WatchlistButton({ slug, title, variant = 'default', addL
         onClick={toggle}
         aria-pressed={saved}
         title={saved ? `Remove ${title} from watchlist` : `Add ${title} to watchlist`}
-        className={`flex items-center gap-2.5 rounded-[3px] border px-[30px] py-[15px] text-[15px] font-bold transition-colors duration-200 ${
-          saved
-            ? 'border-cine-gold text-cine-gold-bright bg-cine-gold/10'
-            : 'border-cine-rule bg-white/[0.02] text-cine-ink hover:border-cine-gold hover:text-cine-gold-bright'
-        }`}
+        className={`btn-ghost flex-1 sm:flex-none ${saved ? '!bg-velvet' : ''}`}
       >
-        {saved ? savedLabel || '★ Saved' : addLabel || '☆ Watchlist'}
+        {saved ? <BookmarkCheck size={18} aria-hidden /> : <Bookmark size={18} aria-hidden />}{saved ? savedLabel || 'Saved' : addLabel || 'Watchlist'}
       </button>
     )
   }
@@ -53,7 +51,7 @@ export default function WatchlistButton({ slug, title, variant = 'default', addL
           : 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-amber-500/20 hover:border-amber-500/40 hover:text-amber-400'
       }`}
     >
-      {saved ? '★ Saved' : '☆ Watchlist'}
+      {saved ? 'Saved' : 'Watchlist'}
     </button>
   )
 }
