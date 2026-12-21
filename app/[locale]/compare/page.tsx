@@ -1,5 +1,6 @@
 'use client'
 
+import { pick } from '@/lib/pick'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -11,7 +12,7 @@ interface Movie {
   slug: string; title: string; title_ar: string; year: number
   director: string; rating_overall: number; rating_story: number
   rating_acting: number; rating_direction: number; rating_cinematography: number; rating_music: number
-  imdb_rating: number; rotten_tomatoes: number; duration: number
+  imdb_rating: number;  duration: number
   poster_url: string; genres: string[]; language: string
 }
 
@@ -75,14 +76,14 @@ export default function ComparePage() {
   const [movies, setMovies] = useState<(Movie | null)[]>([null, null, null])
 
   const LABELS: Record<string, Record<string, string>> = {
-    title: { ar: 'مقارنة الأفلام', en: 'Compare Films', fr: 'Comparer les films', es: 'Comparar películas', tr: 'Film Karşılaştır', de: 'Filme vergleichen', ja: '映画を比較', pt: 'Comparar filmes' },
-    search: { ar: 'ابحث عن فيلم...', en: 'Search a film...', fr: 'Rechercher un film...', es: 'Buscar película...', tr: 'Film ara...', de: 'Film suchen...', ja: '映画を検索...', pt: 'Pesquisar filme...' },
-    remove: { ar: 'إزالة', en: 'Remove', fr: 'Supprimer', es: 'Eliminar', tr: 'Kaldır', de: 'Entfernen', ja: '削除', pt: 'Remover' },
-    story: { ar: 'القصة', en: 'Story', fr: 'Histoire', es: 'Historia', tr: 'Hikaye', de: 'Geschichte', ja: 'ストーリー', pt: 'História' },
-    acting: { ar: 'الأداء', en: 'Acting', fr: 'Jeu', es: 'Actuación', tr: 'Oyunculuk', de: 'Schauspiel', ja: '演技', pt: 'Atuação' },
-    direction: { ar: 'الإخراج', en: 'Direction', fr: 'Réalisation', es: 'Dirección', tr: 'Yönetim', de: 'Regie', ja: '演出', pt: 'Direção' },
-    cinematography: { ar: 'التصوير', en: 'Cinematography', fr: 'Cinématographie', es: 'Fotografía', tr: 'Sinematografi', de: 'Kamera', ja: '撮影', pt: 'Fotografia' },
-    music: { ar: 'الموسيقى', en: 'Music', fr: 'Musique', es: 'Música', tr: 'Müzik', de: 'Musik', ja: '音楽', pt: 'Música' },
+    title: { ar: 'مقارنة الأفلام', en: 'Compare Films', es: 'Comparar películas' },
+    search: { ar: 'ابحث عن فيلم...', en: 'Search a film...', es: 'Buscar película...' },
+    remove: { ar: 'إزالة', en: 'Remove', es: 'Eliminar' },
+    story: { ar: 'القصة', en: 'Story', es: 'Historia' },
+    acting: { ar: 'الأداء', en: 'Acting', es: 'Actuación' },
+    direction: { ar: 'الإخراج', en: 'Direction', es: 'Dirección' },
+    cinematography: { ar: 'التصوير', en: 'Cinematography', es: 'Fotografía' },
+    music: { ar: 'الموسيقى', en: 'Music', es: 'Música' },
   }
   const L = (k: string) => LABELS[k]?.[locale] || LABELS[k]?.en || k
 
@@ -93,13 +94,7 @@ export default function ComparePage() {
   const filled = movies.filter(Boolean) as Movie[]
 
   const CRITERIA = [
-    { key: 'rating_overall', label: 'Overall' },
-    { key: 'rating_story', label: L('story') },
-    { key: 'rating_acting', label: L('acting') },
-    { key: 'rating_direction', label: L('direction') },
-    { key: 'rating_cinematography', label: L('cinematography') },
-    { key: 'rating_music', label: L('music') },
-    { key: 'imdb_rating', label: 'IMDb' },
+    { key: 'rating_overall', label: pick(locale, 'التقييم', 'Rating', 'Nota') },
   ]
 
   return (
@@ -117,7 +112,7 @@ export default function ComparePage() {
               {L('title')}
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-white mb-2">{L('title')}</h1>
-            <p className="text-gray-400">{isRTL ? 'قارن بين 2 أو 3 أفلام جنبًا إلى جنب' : 'Compare 2 or 3 films side by side'}</p>
+            <p className="text-gray-400">{pick(locale, 'قارن بين 2 أو 3 أفلام جنبًا إلى جنب', 'Compare 2 or 3 films side by side', 'Compara 2 o 3 películas')}</p>
           </div>
         </section>
 
@@ -167,7 +162,7 @@ export default function ComparePage() {
                   <thead>
                     <tr className="border-b border-gray-800">
                       <th className="px-5 py-4 text-start text-gray-500 font-medium text-xs uppercase tracking-wider w-36">
-                        {isRTL ? 'المعيار' : 'Criterion'}
+                        {pick(locale, 'المعيار', 'Criterion', 'Criterio')}
                       </th>
                       {filled.map((m) => (
                         <th key={m.slug} className="px-5 py-4 text-center">
@@ -202,16 +197,10 @@ export default function ComparePage() {
                         </tr>
                       )
                     })}
-                    <tr className="border-b border-gray-800/50">
-                      <td className="px-5 py-3.5 text-gray-400 text-xs font-medium">🍅 RT</td>
-                      {filled.map((m) => (
-                        <td key={m.slug} className="px-5 py-3.5 text-center font-bold text-red-400">{m.rotten_tomatoes}%</td>
-                      ))}
-                    </tr>
                     <tr>
                       <td className="px-5 py-3.5 text-gray-400 text-xs font-medium">
                         <svg className="inline me-1" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                        {isRTL ? 'المدة' : 'Duration'}
+                        {pick(locale, 'المدة', 'Duration', 'Duración')}
                       </td>
                       {filled.map((m) => (
                         <td key={m.slug} className="px-5 py-3.5 text-center text-gray-300">{m.duration} min</td>
@@ -228,7 +217,7 @@ export default function ComparePage() {
               <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gray-900 border border-gray-800 flex items-center justify-center">
                 <svg width="28" height="28" fill="none" stroke="#374151" strokeWidth="1.5" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
               </div>
-              <p className="text-sm">{isRTL ? 'أضف فيلمين على الأقل للمقارنة' : 'Add at least 2 films to compare'}</p>
+              <p className="text-sm">{pick(locale, 'أضف فيلمين على الأقل للمقارنة', 'Add at least 2 films to compare', 'Añade al menos 2 películas')}</p>
             </div>
           )}
         </div>

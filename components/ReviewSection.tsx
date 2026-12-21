@@ -1,5 +1,6 @@
 'use client'
 
+import { pick } from '@/lib/pick'
 import { useState, useEffect, useTransition } from 'react'
 
 interface Review {
@@ -21,23 +22,13 @@ interface Props {
 const STAR_LABELS: Record<string, string[]> = {
   ar: ['فظيع', 'سيء', 'مقبول', 'جيد', 'جيد جداً', 'ممتاز', 'رائع', 'استثنائي', 'تحفة', 'كامل'],
   en: ['Terrible', 'Bad', 'Fair', 'Good', 'Very Good', 'Excellent', 'Brilliant', 'Exceptional', 'Masterpiece', 'Perfect'],
-  fr: ['Terrible', 'Mauvais', 'Passable', 'Bien', 'Très bien', 'Excellent', 'Brillant', 'Exceptionnel', 'Chef-d\'œuvre', 'Parfait'],
   es: ['Terrible', 'Malo', 'Aceptable', 'Bueno', 'Muy bueno', 'Excelente', 'Brillante', 'Excepcional', 'Obra maestra', 'Perfecto'],
-  tr: ['Berbat', 'Kötü', 'Orta', 'İyi', 'Çok İyi', 'Mükemmel', 'Parlak', 'İstisnai', 'Başyapıt', 'Kusursuz'],
-  de: ['Schrecklich', 'Schlecht', 'Akzeptabel', 'Gut', 'Sehr gut', 'Ausgezeichnet', 'Brillant', 'Außergewöhnlich', 'Meisterwerk', 'Perfekt'],
-  ja: ['最悪', '悪い', '普通', '良い', 'とても良い', '素晴らしい', '輝かしい', '例外的', '傑作', '完璧'],
-  pt: ['Terrível', 'Ruim', 'Regular', 'Bom', 'Muito bom', 'Excelente', 'Brilhante', 'Excepcional', 'Obra-prima', 'Perfeito'],
 }
 
 const UI: Record<string, Record<string, string>> = {
   ar: { title: 'تقييمات الزوار', writeReview: 'اكتب تقييمك', nameLabel: 'اسمك', commentLabel: 'تعليقك', ratingLabel: 'تقييمك', submitBtn: 'نشر التقييم', submitting: 'جاري النشر...', success: 'شكراً! تم نشر تقييمك', namePh: 'الاسم (اختياري)', commentPh: 'شاركنا رأيك في الفيلم...', ago: 'منذ', noReviews: 'كن أول من يقيّم هذا الفيلم', helpful: 'مفيد', chars: 'حرف', min: 'دقيقة', hours: 'ساعة', days: 'يوم' },
   en: { title: 'Visitor Reviews', writeReview: 'Write a Review', nameLabel: 'Your Name', commentLabel: 'Your Review', ratingLabel: 'Your Rating', submitBtn: 'Post Review', submitting: 'Posting...', success: 'Thank you! Your review has been posted', namePh: 'Name (optional)', commentPh: 'Share your thoughts on this film...', ago: 'ago', noReviews: 'Be the first to review this film', helpful: 'Helpful', chars: 'chars', min: 'min', hours: 'hr', days: 'd' },
-  fr: { title: 'Avis des visiteurs', writeReview: 'Écrire un avis', nameLabel: 'Votre nom', commentLabel: 'Votre avis', ratingLabel: 'Votre note', submitBtn: 'Publier', submitting: 'Publication...', success: 'Merci! Votre avis a été publié', namePh: 'Nom (optionnel)', commentPh: 'Partagez votre opinion...', ago: 'il y a', noReviews: 'Soyez le premier à noter ce film', helpful: 'Utile', chars: 'c', min: 'min', hours: 'h', days: 'j' },
   es: { title: 'Reseñas de visitantes', writeReview: 'Escribir una reseña', nameLabel: 'Tu nombre', commentLabel: 'Tu reseña', ratingLabel: 'Tu calificación', submitBtn: 'Publicar', submitting: 'Publicando...', success: '¡Gracias! Tu reseña ha sido publicada', namePh: 'Nombre (opcional)', commentPh: 'Comparte tu opinión...', ago: 'hace', noReviews: 'Sé el primero en reseñar esta película', helpful: 'Útil', chars: 'c', min: 'min', hours: 'h', days: 'd' },
-  tr: { title: 'Ziyaretçi Yorumları', writeReview: 'Yorum Yaz', nameLabel: 'Adınız', commentLabel: 'Yorumunuz', ratingLabel: 'Puanınız', submitBtn: 'Yorum Ekle', submitting: 'Ekleniyor...', success: 'Teşekkürler! Yorumunuz yayınlandı', namePh: 'İsim (isteğe bağlı)', commentPh: 'Film hakkında düşüncelerinizi paylaşın...', ago: 'önce', noReviews: 'Bu filmi ilk değerlendiren siz olun', helpful: 'Faydalı', chars: 'k', min: 'dk', hours: 's', days: 'g' },
-  de: { title: 'Besucherbewertungen', writeReview: 'Bewertung schreiben', nameLabel: 'Ihr Name', commentLabel: 'Ihre Bewertung', ratingLabel: 'Ihre Bewertung', submitBtn: 'Bewertung abgeben', submitting: 'Wird gesendet...', success: 'Danke! Ihre Bewertung wurde veröffentlicht', namePh: 'Name (optional)', commentPh: 'Teilen Sie Ihre Meinung...', ago: 'vor', noReviews: 'Seien Sie der Erste, der diesen Film bewertet', helpful: 'Hilfreich', chars: 'Z', min: 'Min', hours: 'Std', days: 'T' },
-  ja: { title: '訪問者レビュー', writeReview: 'レビューを書く', nameLabel: 'お名前', commentLabel: 'レビュー', ratingLabel: '評価', submitBtn: 'レビューを投稿', submitting: '投稿中...', success: 'ありがとう！レビューが投稿されました', namePh: 'お名前（任意）', commentPh: 'この映画についての感想を共有してください...', ago: '前', noReviews: 'この映画を最初にレビューしてください', helpful: '役立つ', chars: '文字', min: '分', hours: '時間', days: '日' },
-  pt: { title: 'Avaliações de visitantes', writeReview: 'Escrever uma avaliação', nameLabel: 'Seu nome', commentLabel: 'Sua avaliação', ratingLabel: 'Sua nota', submitBtn: 'Publicar', submitting: 'Publicando...', success: 'Obrigado! Sua avaliação foi publicada', namePh: 'Nome (opcional)', commentPh: 'Compartilhe sua opinião...', ago: 'atrás', noReviews: 'Seja o primeiro a avaliar este filme', helpful: 'Útil', chars: 'c', min: 'min', hours: 'h', days: 'd' },
 }
 
 function timeAgo(dateStr: string, locale: string): string {
@@ -93,7 +84,7 @@ export default function ReviewSection({ movieSlug, movieTitle, locale }: Props) 
       const res = await fetch('/api/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ movie_slug: movieSlug, name: name || (isRTL ? 'زائر' : 'Guest'), locale, rating, comment }),
+        body: JSON.stringify({ movie_slug: movieSlug, name: name || (pick(locale, 'زائر', 'Guest', 'Invitado')), locale, rating, comment }),
       })
       if (!res.ok) throw new Error()
       const newReview = await res.json()
@@ -119,7 +110,7 @@ export default function ReviewSection({ movieSlug, movieTitle, locale }: Props) 
           {reviews.length > 0 && (
             <div className="flex items-center gap-2 mt-1">
               <span className={`text-2xl font-black ${RatingColor(avgRating)}`}>{avgRating}</span>
-              <span className="text-gray-500 text-sm">/ 10 · {reviews.length} {isRTL ? 'تقييم' : 'reviews'}</span>
+              <span className="text-gray-500 text-sm">/ 10 · {reviews.length} {pick(locale, 'تقييم', 'reviews', 'reseñas')}</span>
             </div>
           )}
         </div>
@@ -204,7 +195,7 @@ export default function ReviewSection({ movieSlug, movieTitle, locale }: Props) 
               onClick={() => setShowForm(false)}
               className="px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm transition-colors"
             >
-              {isRTL ? 'إلغاء' : 'Cancel'}
+              {pick(locale, 'إلغاء', 'Cancel', 'Cancelar')}
             </button>
           </div>
 
@@ -212,7 +203,7 @@ export default function ReviewSection({ movieSlug, movieTitle, locale }: Props) 
             <p className="mt-3 text-green-400 text-sm">✓ {l.success}</p>
           )}
           {status === 'error' && (
-            <p className="mt-3 text-red-400 text-sm">{isRTL ? 'حدث خطأ. حاول مجدداً' : 'Error occurred. Please try again.'}</p>
+            <p className="mt-3 text-red-400 text-sm">{pick(locale, 'حدث خطأ. حاول مجدداً', 'Error occurred. Please try again.', 'Ha ocurrido un error. Inténtalo de nuevo.')}</p>
           )}
         </form>
       )}
@@ -249,7 +240,7 @@ export default function ReviewSection({ movieSlug, movieTitle, locale }: Props) 
                     {(review.name || 'G')[0].toUpperCase()}
                   </div>
                   <div>
-                    <p className="font-semibold text-white text-sm">{review.name || (isRTL ? 'زائر' : 'Guest')}</p>
+                    <p className="font-semibold text-white text-sm">{review.name || (pick(locale, 'زائر', 'Guest', 'Invitado'))}</p>
                     <p className="text-gray-600 text-xs">{timeAgo(review.created_at, locale)}</p>
                   </div>
                 </div>

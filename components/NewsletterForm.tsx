@@ -5,11 +5,11 @@ import { useState } from 'react'
 interface Props { locale?: string }
 
 const LABELS: Record<string, Record<string, string>> = {
-  title: { ar: 'اشترك في النشرة الأسبوعية', en: 'Subscribe to Weekly Newsletter', fr: 'Abonnez-vous à la newsletter', es: 'Suscríbete al boletín', tr: 'Haftalık bültene abone ol', de: 'Newsletter abonnieren', ja: '週刊ニュースレターを購読', pt: 'Assine a newsletter semanal' },
-  subtitle: { ar: 'أفضل 5 أفلام كل أسبوع — مباشرة لبريدك', en: 'Top 5 films every week — straight to your inbox', fr: '5 meilleurs films chaque semaine dans votre boîte', es: '5 mejores películas cada semana en tu correo', tr: 'Her hafta en iyi 5 film — doğrudan gelen kutunuza', de: 'Top 5 Filme jede Woche — direkt in Ihr Postfach', ja: '毎週トップ5映画 — 受信トレイへ直接', pt: 'Top 5 filmes toda semana — direto na sua caixa' },
-  placeholder: { ar: 'بريدك الإلكتروني', en: 'Your email address', fr: 'Votre email', es: 'Tu correo electrónico', tr: 'E-posta adresiniz', de: 'Ihre E-Mail-Adresse', ja: 'メールアドレス', pt: 'Seu endereço de e-mail' },
-  btn: { ar: 'اشترك مجاناً', en: 'Subscribe Free', fr: 'S\'abonner', es: 'Suscribirse', tr: 'Ücretsiz abone ol', de: 'Kostenlos abonnieren', ja: '無料購読', pt: 'Assinar grátis' },
-  success: { ar: 'شكراً! ستصلك النشرة قريباً', en: 'Thanks! Newsletter coming soon', fr: 'Merci! Newsletter bientôt', es: '¡Gracias! Newsletter pronto', tr: 'Teşekkürler! Bülten çok yakında', de: 'Danke! Newsletter kommt bald', ja: 'ありがとう！ニュースレターは近日公開', pt: 'Obrigado! Newsletter em breve' },
+  title: { ar: 'اشترك في النشرة الأسبوعية', en: 'Subscribe to Weekly Newsletter', es: 'Suscríbete al boletín' },
+  subtitle: { ar: 'أفضل 5 أفلام كل أسبوع — مباشرة لبريدك', en: 'Top 5 films every week — straight to your inbox', es: '5 mejores películas cada semana en tu correo' },
+  placeholder: { ar: 'بريدك الإلكتروني', en: 'Your email address', es: 'Tu correo electrónico' },
+  btn: { ar: 'اشترك مجاناً', en: 'Subscribe Free', es: 'Suscribirse' },
+  success: { ar: 'شكراً! ستصلك النشرة قريباً', en: 'Thanks! Newsletter coming soon', es: '¡Gracias! Newsletter pronto' },
 }
 
 export default function NewsletterForm({ locale = 'en' }: Props) {

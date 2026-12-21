@@ -3,7 +3,8 @@ import SectionLabel from './SectionLabel'
 interface Props {
   title: string
   description: string
-  verdict: string
+  /** Only for films we reviewed ourselves */
+  verdict?: string
   ratings: { label: string; value: number }[]
   labels: { fullReview: string; verdict: string; ratingBreakdown: string }
 }
@@ -50,17 +51,21 @@ export default function MovieReview({ title, description, verdict, ratings, labe
         ))}
       </div>
 
-      <div className="mb-14 border border-cine-rule border-s-[3px] border-s-cine-gold bg-cine-panel px-[34px] py-[30px]">
-        <span className="mb-3 block font-display text-[11px] uppercase tracking-[0.2em] text-cine-gold">{labels.verdict}</span>
-        <p className="text-[17px] leading-[1.8] text-cine-ink">{verdict}</p>
-      </div>
+      {verdict && (
+        <>
+        <div className="mb-14 border border-cine-rule border-s-[3px] border-s-cine-gold bg-cine-panel px-[34px] py-[30px]">
+          <span className="mb-3 block font-display text-[11px] uppercase tracking-[0.2em] text-cine-gold">{labels.verdict}</span>
+          <p className="text-[17px] leading-[1.8] text-cine-ink">{verdict}</p>
+        </div>
 
-      <SectionLabel>{labels.ratingBreakdown}</SectionLabel>
-      <div className="mb-14 space-y-4 border border-cine-rule bg-cine-panel p-6">
-        {ratings.map((r) => (
-          <RatingBar key={r.label} label={r.label} value={r.value} />
-        ))}
-      </div>
+        <SectionLabel>{labels.ratingBreakdown}</SectionLabel>
+        <div className="mb-14 space-y-4 border border-cine-rule bg-cine-panel p-6">
+          {ratings.map((r) => (
+            <RatingBar key={r.label} label={r.label} value={r.value} />
+          ))}
+        </div>
+        </>
+      )}
     </>
   )
 }

@@ -1,3 +1,5 @@
+import { LOCALES } from '@/lib/types'
+import { pick } from '@/lib/pick'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Metadata } from 'next'
@@ -17,6 +19,11 @@ interface Props { params: Promise<{ locale: string; genre: string }> }
 const BASE = SITE_URL
 
 // Arabic translations for genre names (used in metadata — no getTranslations available there)
+const GENRE_NAMES_ES: Record<string, string> = {
+  drama: 'drama', action: 'acción', thriller: 'suspense', comedy: 'comedia', horror: 'terror', romance: 'romance',
+  scifi: 'ciencia ficción', animation: 'animación', documentary: 'documental', history: 'historia', crime: 'crimen',
+  adventure: 'aventura', arabic: 'cine árabe', all: 'todos los géneros',
+}
 const GENRE_NAMES_AR: Record<string, string> = {
   drama: 'دراما', action: 'أكشن', thriller: 'إثارة', comedy: 'كوميديا',
   horror: 'رعب', romance: 'رومانسي', scifi: 'خيال علمي', animation: 'أنيميشن',
@@ -32,12 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogImage = movies[0]?.backdrop_url || movies[0]?.poster_url || `${BASE}/logos/icon-512.png`
   const genreAr = GENRE_NAMES_AR[genre] || genre
   const genreEn = genre === 'all' ? 'All Genres' : genre.charAt(0).toUpperCase() + genre.slice(1)
-  const title = isAr
-    ? `أفضل أفلام ${genreAr} | سينيريفيو`
-    : `Best ${genreEn} Movies | CineReview`
-  const description = isAr
-    ? `اكتشف أفضل أفلام ${genreAr} مرتبة حسب التقييم — مراجعات نقدية تفصيلية على سينيريفيو`
-    : `Discover the best ${genreEn} movies ranked by score — in-depth critical reviews on CineReview`
+  const title = pick(locale, `أفضل أفلام ${genreAr} | سينيريفيو`, `Best ${genreEn} Movies | CineReview`, `Mejores películas de ${GENRE_NAMES_ES[genre] || genre} | CineReview`)
+  const description = pick(locale, `اكتشف أفضل أفلام ${genreAr} مرتبة حسب التقييم`, `Discover the best ${genreEn} movies ranked by score`, `Las mejores películas de ${GENRE_NAMES_ES[genre] || genre} ordenadas por nota`)
   return {
     title,
     description,
@@ -46,6 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       languages: {
         ar: `${BASE}/ar/genre/${genre}`,
         en: `${BASE}/en/genre/${genre}`,
+        es: `${BASE}/es/genre/${genre}`,
         'x-default': `${BASE}/ar/genre/${genre}`,
       },
     },
@@ -59,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const GRID_LIMIT = 60
 
 export async function generateStaticParams() {
-  return ['ar', 'en'].flatMap((locale) =>
+  return LOCALES.flatMap((locale) =>
     [...GENRE_KEYS, 'all'].map((genre) => ({ locale, genre }))
   )
 }
@@ -85,10 +89,8 @@ export default async function GenrePage({ params }: Props) {
   const itemListSchema = !isAll ? {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: isRTL ? `أفضل أفلام ${genreName}` : `Best ${genreName} Movies`,
-    description: isRTL
-      ? `قائمة أفضل أفلام ${genreName} مرتبة حسب التقييم على سينيريفيو`
-      : `Top ${genreName} movies ranked by CineReview score`,
+    name: pick(locale, `أفضل أفلام ${genreName}`, `Best ${genreName} Movies`, `Mejores películas de ${genreName}`),
+    description: pick(locale, `قائمة أفضل أفلام ${genreName} مرتبة حسب التقييم على سينيريفيو`, `Top ${genreName} movies ranked by score`, `Películas de ${genreName} ordenadas por nota`),
     url: `${BASE}/${locale}/genre/${genre}`,
     numberOfItems: top10.length,
     itemListElement: top10.map((m, i) => ({
@@ -100,13 +102,6 @@ export default async function GenrePage({ params }: Props) {
         url: `${BASE}/${locale}/movies/${m.slug}`,
         dateCreated: String(m.year),
         director: { '@type': 'Person', name: m.director },
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: m.rating_overall,
-          bestRating: 10,
-          worstRating: 0,
-          ratingCount: m.reviews_count || 1,
-        },
         image: m.poster_url,
       },
     })),
@@ -118,34 +113,28 @@ export default async function GenrePage({ params }: Props) {
     mainEntity: [
       {
         '@type': 'Question',
-        name: isRTL ? `ما هو أفضل فيلم ${genreName}؟` : `What is the best ${genreName} movie?`,
+        name: pick(locale, `ما هو أفضل فيلم ${genreName}؟`, `What is the best ${genreName} movie?`, `¿Cuál es la mejor película de ${genreName}?`),
         acceptedAnswer: {
           '@type': 'Answer',
           text: topMovie
-            ? (isRTL
-                ? `أفضل فيلم ${genreName} هو "${topMovie.title_ar || topMovie.title}" بتقييم ${topMovie.rating_overall}/10`
-                : `The best ${genreName} movie is "${topMovie.title}" with a rating of ${topMovie.rating_overall}/10`)
-            : (isRTL ? 'لا توجد أفلام في هذا التصنيف بعد.' : 'No movies in this genre yet.'),
+            ? (pick(locale, `أفضل فيلم ${genreName} هو "${topMovie.title_ar || topMovie.title}" بتقييم ${topMovie.rating_overall}/10`, `The best ${genreName} movie is "${topMovie.title}" with a rating of ${topMovie.rating_overall}/10`, `La mejor valorada es "${topMovie.title}" con ${topMovie.rating_overall}/10`))
+            : (pick(locale, 'لا توجد أفلام في هذا التصنيف بعد.', 'No movies in this genre yet.', 'Aún no hay películas de este género.')),
         },
       },
       {
         '@type': 'Question',
-        name: isRTL ? `كم عدد أفلام ${genreName} على سينيريفيو؟` : `How many ${genreName} movies are on CineReview?`,
+        name: pick(locale, `كم عدد أفلام ${genreName} على سينيريفيو؟`, `How many ${genreName} movies are on CineReview?`, `¿Cuántas películas de ${genreName} hay?`),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: isRTL
-            ? `يضم سينيريفيو ${movies.length} فيلم ${genreName} مع تقييمات تفصيلية.`
-            : `CineReview features ${movies.length} ${genreName} movies with detailed reviews.`,
+          text: pick(locale, `يضم سينيريفيو ${movies.length} فيلم ${genreName} مع القصة والأبطال والتقييم.`, `CineReview features ${movies.length} ${genreName} films with plot, cast and rating.`, `Hay ${movies.length} películas de ${genreName} con sinopsis, reparto y nota.`),
         },
       },
       {
         '@type': 'Question',
-        name: isRTL ? `هل أفلام ${genreName} متاحة بالعربية؟` : `Are ${genreName} movie reviews available in Arabic?`,
+        name: pick(locale, `هل أفلام ${genreName} متاحة بالعربية؟`, `Are ${genreName} movie reviews available in Arabic?`, '¿Están disponibles en español?'),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: isRTL
-            ? `نعم، جميع مراجعات أفلام ${genreName} على سينيريفيو متاحة باللغة العربية مع وصف تفصيلي وتقييم شامل.`
-            : `Yes, all ${genreName} movie reviews on CineReview are available in Arabic and English with detailed descriptions and comprehensive ratings.`,
+          text: pick(locale, `نعم، جميع مراجعات أفلام ${genreName} على سينيريفيو متاحة باللغة العربية مع وصف تفصيلي وتقييم شامل.`, `Yes, all ${genreName} movie reviews on CineReview are available in Arabic and English with detailed descriptions and comprehensive ratings.`, `Sí, las fichas de ${genreName} están en español, inglés y árabe.`),
         },
       },
     ],
@@ -157,7 +146,7 @@ export default async function GenrePage({ params }: Props) {
       {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       {!isAll && (
         <BreadcrumbJsonLd crumbs={[
-          { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
+          { name: pick(locale, 'الرئيسية', 'Home', 'Inicio'), url: `${SITE_URL}/${locale}` },
           { name: genreName, url: `${SITE_URL}/${locale}/genre/${genre}` },
         ]} />
       )}

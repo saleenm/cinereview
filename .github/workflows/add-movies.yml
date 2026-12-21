@@ -12,27 +12,41 @@ jobs:
       contents: write
 
     steps:
+      - name: Check secrets
+        id: keys
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          MOVIES_DB_SERVICE_ROLE_KEY: ${{ secrets.MOVIES_DB_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -n "$TMDB_API_KEY" ] && [ -n "$MOVIES_DB_SERVICE_ROLE_KEY" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Skipped. Add the missing keys in Settings > Secrets and variables > Actions"; fi
+
       - name: Checkout repo
+        if: steps.keys.outputs.ready == 'true'
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GH_PAT || github.token }}
 
       - name: Setup Node.js
+        if: steps.keys.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
+        if: steps.keys.outputs.ready == 'true'
         run: npm ci --prefer-offline || npm install
 
       - name: Run auto-add script
+        if: steps.keys.outputs.ready == 'true'
         run: node scripts/auto-add-movies.mjs 50
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           MOVIES_DB_SERVICE_ROLE_KEY: ${{ secrets.MOVIES_DB_SERVICE_ROLE_KEY }}
 
       - name: Commit and push changes
+        if: steps.keys.outputs.ready == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GH_PAT || github.token }}
         run: |
@@ -47,4 +61,4 @@ jobs:
             git push
           fi
 
-      # الأفلام تُحفظ مباشرة في Supabase — الموقع يعرضها بعد تحديث الكاش (ساعة) بدون إعادة نشر
+      # الأفلام تُحفظ في Supabase، وتظهر في الموقع مع إعادة النشر اليومية (daily-rebuild.yml)

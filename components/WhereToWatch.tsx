@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import { STREAMING_PLATFORMS } from '@/lib/affiliates'
 
 interface Props {
@@ -9,23 +10,13 @@ interface Props {
 const LABELS: Record<string, string> = {
   ar: 'أين أشاهد الفيلم؟',
   en: 'Where to Watch',
-  fr: 'Où regarder',
   es: 'Dónde ver',
-  tr: 'Nerede İzlenir',
-  de: 'Wo zu sehen',
-  ja: 'どこで見る',
-  pt: 'Onde Assistir',
 }
 
 const SUBLABELS: Record<string, string> = {
   ar: 'اختر المنصة وابحث عن الفيلم',
   en: 'Choose a platform to find this film',
-  fr: 'Choisissez une plateforme',
   es: 'Elige una plataforma',
-  tr: 'Bir platform seçin',
-  de: 'Wählen Sie eine Plattform',
-  ja: 'プラットフォームを選択',
-  pt: 'Escolha uma plataforma',
 }
 
 const PLATFORM_COLORS: Record<string, { bg: string; border: string; text: string; dot: string }> = {
@@ -80,9 +71,7 @@ export default function WhereToWatch({ title, year, locale = 'en' }: Props) {
       </div>
 
       <p className="text-gray-700 text-[10px] mt-3 text-center">
-        {isRTL
-          ? 'الروابط خارجية — قد يتطلب بعضها اشتراكاً مدفوعاً'
-          : 'External links — some may require a paid subscription'}
+        {pick(locale, 'الروابط خارجية — قد يتطلب بعضها اشتراكاً مدفوعاً', 'External links — some may require a paid subscription', 'Enlaces externos; algunos requieren suscripción')}
       </p>
     </div>
   )

@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -16,7 +17,7 @@ import VPNBanner from '@/components/VPNBanner'
 import LetterboxIntro from '@/components/LetterboxIntro'
 import FilmReel3DWrapper from '@/components/FilmReel3DWrapper'
 import NewsletterForm from '@/components/NewsletterForm'
-import { getMovies, getMovieOfTheDay } from '@/lib/movies'
+import { getMovies, getMovieOfTheDay, getMovieDescription } from '@/lib/movies'
 import { getRecentPosts, getPostData } from '@/lib/blog'
 import { GENRE_KEYS, GENRE_ICONS, GENRE_COLORS } from '@/lib/types'
 import { SITE_URL } from '@/lib/site'
@@ -31,17 +32,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isAr = locale === 'ar'
   const topMovie = (await getMovies({ sort: 'rating', limit: 1 }))[0]
   const ogImage = topMovie?.backdrop_url || topMovie?.poster_url || `${BASE}/logos/icon-512.png`
-  const title = isAr ? 'سينيريفيو — اكتشف عوالم السينما' : 'CineReview — Discover the World of Cinema'
-  const description = isAr
-    ? 'تقييمات تحقيقية معمّقة لأعظم الأفلام على مر العصور — 1000+ فيلم بـ 8 لغات'
-    : 'In-depth investigative reviews of the greatest films of all time — 1000+ movies in 8 languages'
+  const title = pick(locale, 'سينيريفيو — اكتشف عوالم السينما', 'CineReview — Discover the World of Cinema', 'CineReview — Descubre el mundo del cine')
+  const description = pick(locale, 'دليل عربي للأفلام: القصة والأبطال والتقييم وأين تشاهدها، مع قوائم أفلام كل ممثل ومخرج', 'Film guide with plots, casts, ratings and where to watch, plus full lists for actors and directors', 'Guía de películas: sinopsis, reparto, nota y dónde verlas, con listas por actor y director')
   return {
     title,
     description,
     alternates: {
       canonical: `${BASE}/${locale}`,
       languages: {
-        ...Object.fromEntries(['ar','en','fr','es','tr','de','ja','pt'].map((l) => [l, `${BASE}/${l}`])),
+        ...Object.fromEntries(['ar', 'en', 'es'].map((l) => [l, `${BASE}/${l}`])),
         'x-default': `${BASE}/ar`,
       },
     },
@@ -58,9 +57,7 @@ function SiteJsonLd({ locale }: { locale: string }) {
     name: 'CineReview',
     alternateName: 'سينيريفيو',
     url: BASE,
-    description: isAr
-      ? 'تقييمات سينمائية معمّقة لأعظم الأفلام — 1000+ فيلم بـ 8 لغات'
-      : 'In-depth film reviews of the greatest movies — 1000+ films in 8 languages',
+    description: pick(locale, 'دليل أفلام بالعربية والإنجليزية والإسبانية', 'Film guide in Arabic, English and Spanish', 'Guía de películas en árabe, inglés y español'),
     inLanguage: [locale],
     potentialAction: [
       {
@@ -85,9 +82,7 @@ function SiteJsonLd({ locale }: { locale: string }) {
     sameAs: [
       SITE_URL,
     ],
-    description: isAr
-      ? 'موقع مراجعات أفلام متعدد اللغات — يقدم تقييمات نقدية معمّقة لأعظم الأفلام في التاريخ'
-      : 'Multilingual film review website — in-depth critical reviews of the greatest films in history',
+    description: pick(locale, 'دليل أفلام بالعربية والإنجليزية والإسبانية', 'Film guide in Arabic, English and Spanish', 'Guía de películas en árabe, inglés y español'),
   }
   return (
     <>
@@ -127,16 +122,13 @@ export default async function HomePage({ params }: Props) {
   })))).filter(r => r.movies.length >= 4)
 
   const stats = [
-    { num: movieCount,   label: isRTL ? 'فيلم في القاعدة'  : 'Movies',    suffix: '+' },
-    { num: 8,            label: isRTL ? 'لغة مدعومة'        : 'Languages', suffix: '' },
-    { num: 13,           label: isRTL ? 'تصنيف سينمائي'     : 'Genres',   suffix: '' },
-    { num: 100,          label: isRTL ? 'مجاني تماماً'      : 'Free',      suffix: '%' },
+    { num: movieCount,   label: pick(locale, 'فيلم في القاعدة', 'Movies', 'Películas'),    suffix: '' },
+    { num: 3,            label: pick(locale, 'لغات', 'Languages', 'Idiomas'), suffix: '' },
+    { num: 13,           label: pick(locale, 'تصنيف سينمائي', 'Genres', 'Géneros'),   suffix: '' },
+    { num: 100,          label: pick(locale, 'مجاني تماماً', 'Free', 'Gratis'),      suffix: '%' },
   ]
 
-  const marqueeItems = [
-    'أفلام الأكشن','الرعب والغموض','الخيال العلمي','الدراما العالمية',
-    'الأنيمي','الكلاسيكيات','الجوائز والمهرجانات',
-  ]
+  const marqueeItems = GENRE_KEYS.map((g) => tg(g))
 
   const websiteSchema = {
     '@context': 'https://schema.org', '@type': 'WebSite', name: 'CineReview', url: BASE,
@@ -166,7 +158,7 @@ export default async function HomePage({ params }: Props) {
       <CinematicBackground />
 
       {/* ── Fixed UI effects (cursor, loader, progress, grain, vignette) ── */}
-      <CinematicEffects />
+      <CinematicEffects loadingText={pick(locale, 'جاري التحميل', 'Loading', 'Cargando')} />
       {/* ── GSAP ScrollTrigger animations ── */}
       <GSAPAnimations />
 
@@ -212,12 +204,12 @@ export default async function HomePage({ params }: Props) {
             marginBottom:24,
             animation:'fadeUp 1s forwards 0.3s', opacity:0,
           }}>
-            ◆ &nbsp; {isRTL ? 'اكتشف عالم السينما' : 'Discover the World of Cinema'} &nbsp; ◆
+            ◆ &nbsp; {pick(locale, 'اكتشف عالم السينما', 'Discover the World of Cinema', 'Descubre el mundo del cine')} &nbsp; ◆
           </p>
 
           {/* Title — GSAP 3D animation */}
           <h1 style={{ margin: 0 }}>
-            <HeroTitle isRTL={isRTL} />
+            <HeroTitle locale={locale} />
           </h1>
 
           {/* Subtitle */}
@@ -226,9 +218,7 @@ export default async function HomePage({ params }: Props) {
             letterSpacing:3, maxWidth:500, marginBottom:50, lineHeight:1.8,
             animation:'fadeUp 1s forwards 0.9s', opacity:0,
           }}>
-            {isRTL
-              ? 'مراجعات سينمائية بعمق وشغف — حيث كل فيلم يحكي قصة تستحق أن تُروى'
-              : 'Cinematic reviews with depth and passion — where every film tells a story worth telling'}
+            {pick(locale, 'مراجعات سينمائية بعمق وشغف — حيث كل فيلم يحكي قصة تستحق أن تُروى', 'Cinematic reviews with depth and passion — where every film tells a story worth telling', 'Encuentra tu próxima película: sinopsis, reparto, nota y dónde verla')}
           </p>
 
           {/* CTA buttons */}
@@ -243,7 +233,7 @@ export default async function HomePage({ params }: Props) {
               transition:'transform 0.2s, box-shadow 0.3s', textDecoration:'none',
               display:'inline-block',
             }}>
-              {isRTL ? 'استكشف الأفلام' : 'Explore Films'}
+              {pick(locale, 'استكشف الأفلام', 'Explore Films', 'Explorar películas')}
             </Link>
             <Link href={`/${locale}/top-rated`} className="cin-magnetic" style={{
               padding:'16px 48px',
@@ -253,7 +243,7 @@ export default async function HomePage({ params }: Props) {
               border:'1px solid rgba(212,168,82,0.3)',
               transition:'all 0.2s', textDecoration:'none', display:'inline-block',
             }}>
-              {isRTL ? 'آخر المراجعات' : 'Top Rated'}
+              {pick(locale, 'آخر المراجعات', 'Top Rated', 'Mejor valoradas')}
             </Link>
           </div>
 
@@ -289,7 +279,7 @@ export default async function HomePage({ params }: Props) {
         <section style={{ position:'relative', zIndex:10, padding:'100px 60px' }} className="max-md:!px-6 max-md:!py-16">
           <div style={{ display:'flex', alignItems:'center', gap:30, marginBottom:50 }}>
             <div style={{ fontFamily:'var(--font-cinzel,Cinzel,serif)', fontSize:'0.75rem', letterSpacing:8, color:'var(--cin-gold)', textTransform:'uppercase', whiteSpace:'nowrap' }}>
-              {isRTL ? 'أبرز الأفلام' : 'Featured Films'}
+              {pick(locale, 'أبرز الأفلام', 'Featured Films', 'Películas destacadas')}
             </div>
             <div className="cin-section-line" />
           </div>
@@ -355,7 +345,7 @@ export default async function HomePage({ params }: Props) {
                   WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
                   lineHeight:1, marginBottom:8,
                 }}>
-                  <span data-cin-count={s.num}>0</span>{s.suffix}
+                  <span data-cin-count={s.num}>{s.num}</span>{s.suffix}
                 </div>
                 <div style={{ fontSize:'0.65rem', letterSpacing:5, color:'rgba(232,220,200,0.35)', textTransform:'uppercase' }}>
                   {s.label}
@@ -378,7 +368,7 @@ export default async function HomePage({ params }: Props) {
               </div>
               <div className="flex-1 text-center md:text-start">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500 text-gray-950 text-xs font-black mb-4">
-                  ★ {t('filmOfDay')} · {new Date().toLocaleDateString(locale === 'ar' ? 'ar-SA' : locale, { day:'numeric', month:'long' })}
+                  ★ {t('filmOfDay')} · {new Date().toLocaleDateString(locale === 'ar' ? 'ar-SA-u-ca-gregory' : locale, { day:'numeric', month:'long' })}
                 </div>
                 <h2 className="text-2xl md:text-3xl font-black text-white mb-1 leading-tight">
                   {isRTL ? movieOfDay.title_ar : movieOfDay.title}
@@ -388,10 +378,10 @@ export default async function HomePage({ params }: Props) {
                   <span className="w-1 h-1 rounded-full bg-gray-600" />
                   <span>{movieOfDay.year}</span>
                   <span className="w-1 h-1 rounded-full bg-gray-600" />
-                  <span>{movieOfDay.duration}{locale === 'ar' ? 'د' : 'm'}</span>
+                  <span>{movieOfDay.duration}{pick(locale, 'د', 'm', 'min')}</span>
                 </p>
                 <p className="text-gray-400 text-sm line-clamp-2 mb-5 max-w-xl">
-                  {isRTL ? movieOfDay.description_ar : movieOfDay.description_en}
+                  {getMovieDescription(movieOfDay, locale)}
                 </p>
                 <div className="flex items-center gap-4 flex-wrap justify-center md:justify-start">
                   <Link href={`/${locale}/movies/${movieOfDay.slug}`}
@@ -418,7 +408,7 @@ export default async function HomePage({ params }: Props) {
         <section style={{ position:'relative', zIndex:10, padding:'100px 60px' }} className="max-md:!px-6 max-md:!py-16" id="rated">
           <div style={{ display:'flex', alignItems:'center', gap:30, marginBottom:50 }}>
             <div style={{ fontFamily:'var(--font-cinzel,Cinzel,serif)', fontSize:'0.75rem', letterSpacing:8, color:'var(--cin-gold)', textTransform:'uppercase', whiteSpace:'nowrap' }}>
-              {isRTL ? 'الأعلى تقييماً' : 'Top Rated'}
+              {pick(locale, 'الأعلى تقييماً', 'Top Rated', 'Mejor valoradas')}
             </div>
             <div className="cin-section-line" />
           </div>
@@ -473,7 +463,7 @@ export default async function HomePage({ params }: Props) {
               letterSpacing:4, textTransform:'uppercase', textDecoration:'none',
               transition:'all 0.3s',
             }}>
-              {isRTL ? 'عرض القائمة الكاملة' : 'View Full List'}
+              {pick(locale, 'عرض القائمة الكاملة', 'View Full List', 'Ver lista completa')}
             </Link>
           </div>
         </section>
@@ -484,11 +474,11 @@ export default async function HomePage({ params }: Props) {
             <h2 className="section-accent text-xl font-black text-white gsap-heading">
               <span className="flex items-center gap-2">
                 <span className="text-amber-400">🆕</span>
-                {isRTL ? 'أحدث الإضافات' : 'Latest Additions'}
+                {pick(locale, 'أحدث الإضافات', 'Latest Additions', 'Últimas incorporaciones')}
               </span>
             </h2>
             <Link href={`/${locale}/movies`} className="flex items-center gap-1 text-sm text-amber-400 hover:text-amber-300 transition-colors font-medium group">
-              {isRTL ? `كل الأفلام (${movieCount})` : `All Films (${movieCount})`}
+              {pick(locale, `كل الأفلام (${movieCount})`, `All Films (${movieCount})`, `Todas las películas (${movieCount})`)}
               <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" className="group-hover:translate-x-0.5 transition-transform"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </Link>
           </div>
@@ -508,11 +498,11 @@ export default async function HomePage({ params }: Props) {
               <h2 className="section-accent text-xl font-black text-white">
                 <span className="flex items-center gap-2">
                   <span className="text-amber-400">{emoji}</span>
-                  {isRTL ? tg(genre as any) : genre.charAt(0).toUpperCase()+genre.slice(1)}
+                  {tg(genre as any)}
                 </span>
               </h2>
               <Link href={`/${locale}/genre/${genre}`} className="flex items-center gap-1 text-sm text-amber-400 hover:text-amber-300 transition-colors font-medium group">
-                {isRTL ? 'عرض الكل' : 'See all'}
+                {pick(locale, 'عرض الكل', 'See all', 'Ver todo')}
                 <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" className="group-hover:translate-x-0.5 transition-transform"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </Link>
             </div>
@@ -593,9 +583,11 @@ export default async function HomePage({ params }: Props) {
         </section>
 
         {/* ═══════════════════ NEWSLETTER ═══════════════════ */}
-        <section className="max-w-2xl mx-auto px-4 pb-10" style={{ position:'relative', zIndex:10 }}>
-          <NewsletterForm locale={locale} />
-        </section>
+        {process.env.NEXT_PUBLIC_NEWSLETTER === '1' && (
+          <section className="max-w-2xl mx-auto px-4 pb-10" style={{ position:'relative', zIndex:10 }}>
+            <NewsletterForm locale={locale} />
+          </section>
+        )}
 
         {/* ═══════════════════ CTA BANNER ═══════════════════ */}
         <section className="max-w-7xl mx-auto px-4 pb-16" style={{ position:'relative', zIndex:10 }}>

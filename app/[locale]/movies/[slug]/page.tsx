@@ -1,3 +1,5 @@
+import { LOCALES } from '@/lib/types'
+import { pick } from '@/lib/pick'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -12,19 +14,19 @@ import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
 import MovieHero from '@/components/movie/MovieHero'
 import MovieReview from '@/components/movie/MovieReview'
 import MovieProsCons from '@/components/movie/MovieProsCons'
+import MovieFaq, { type Faq } from '@/components/movie/MovieFaq'
 import MovieCast from '@/components/movie/MovieCast'
 import MovieSidebar from '@/components/movie/MovieSidebar'
+import { hasLocalText } from '@/lib/movie-utils'
+import { personName } from '@/lib/people-ar'
 import { SITE_URL } from '@/lib/site'
 
 interface Props { params: Promise<{ locale: string; slug: string }> }
 
-// Pre-render ar + en only to limit build size (2,375 movies × 8 locales = 19,000 pages).
-// Other locales are served on-demand with ISR (revalidate = 86400).
-export const revalidate = 86400
 
 export async function generateStaticParams() {
   const slugs = (await getAllSlugs())
-  return ['ar', 'en'].flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
+  return LOCALES.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -33,27 +35,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const movie = (await getMovieBySlug(slug))
   if (!movie) return {}
   const BASE = SITE_URL
-  const title = `${locale === 'ar' ? movie.title_ar : movie.title} (${movie.year})`
+  const name = `${locale === 'ar' ? movie.title_ar : movie.title} (${movie.year})`
+  const title = pick(locale, `فيلم ${name}: القصة والأبطال والتقييم`, `${name}: Plot, Cast & Rating`, `${name}: sinopsis, reparto y nota`)
   const desc = getMovieDescription(movie, locale).slice(0, 160)
   return {
     title,
     description: desc,
+    // Without a story in this language the page would only repeat the English one
+    ...(hasLocalText(movie, locale) ? {} : { robots: { index: false, follow: true } }),
     alternates: {
       canonical: `${BASE}/${locale}/movies/${slug}`,
       languages: {
         ...Object.fromEntries(
-          ['ar', 'en', 'fr', 'es', 'tr', 'de', 'ja', 'pt'].map((l) => [l, `${BASE}/${l}/movies/${slug}`])
+          LOCALES.filter((l) => hasLocalText(movie, l)).map((l) => [l, `${BASE}/${l}/movies/${slug}`])
         ),
         'x-default': `${BASE}/ar/movies/${slug}`,
       },
     },
-    keywords: [
-      movie.title, movie.title_ar, movie.director,
-      ...movie.genres,
-      `${movie.title} review`, `${movie.title} rating`,
-      `${movie.title} ${movie.year}`,
-      locale === 'ar' ? `مراجعة ${movie.title_ar}` : `${movie.title} film review`,
-    ].filter(Boolean).join(', '),
     openGraph: {
       title,
       description: desc,
@@ -70,11 +68,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-function MovieJsonLd({ movie, locale }: { movie: Awaited<ReturnType<typeof getMovieBySlug>>; locale: string }) {
-  if (!movie) return null
+function MovieJsonLd({ movie, locale, faqs }: { movie: Movie; locale: string; faqs: Faq[] }) {
   const title = locale === 'ar' ? movie.title_ar : movie.title
   const description = getMovieDescription(movie, locale).slice(0, 300)
-  const isAr = locale === 'ar'
 
   const movieSchema = {
     '@context': 'https://schema.org',
@@ -88,52 +84,20 @@ function MovieJsonLd({ movie, locale }: { movie: Awaited<ReturnType<typeof getMo
     image: movie.poster_url,
     genre: movie.genres,
     duration: `PT${movie.duration}M`,
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: movie.rating_overall,
-      bestRating: 10,
-      worstRating: 0,
-      ratingCount: movie.reviews_count || 1,
-    },
-    ...(movie.trailer_url ? { trailer: { '@type': 'VideoObject', name: `${title} Trailer`, embedUrl: movie.trailer_url } } : {}),
+    ...(movie.audience_score ? {} : {
+      review: {
+        '@type': 'Review',
+        author: { '@type': 'Organization', name: 'CineReview' },
+        reviewRating: { '@type': 'Rating', ratingValue: movie.rating_overall, bestRating: 10, worstRating: 0 },
+      },
+    }),
+    ...(movie.trailer_url ? { trailer: { '@type': 'VideoObject', name: `${title} Trailer`, embedUrl: movie.trailer_url.replace('watch?v=', 'embed/'), thumbnailUrl: movie.backdrop_url || movie.poster_url, uploadDate: movie.release_date, description } } : {}),
   }
 
-  // FAQ schema — boosts Google rich snippets
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: isAr ? `ما تقييم فيلم ${title}؟` : `What is the rating of ${title}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: isAr
-            ? `حصل فيلم ${title} على تقييم ${movie.rating_overall}/10 على سينيريفيو، وتقييم ${movie.imdb_rating}/10 على IMDb.`
-            : `${title} has a rating of ${movie.rating_overall}/10 on CineReview and ${movie.imdb_rating}/10 on IMDb.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: isAr ? `من أخرج فيلم ${title}؟` : `Who directed ${title}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: isAr
-            ? `أخرج الفيلم ${isAr ? movie.director_ar : movie.director} عام ${movie.year}.`
-            : `${title} was directed by ${movie.director} in ${movie.year}.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: isAr ? `ما مدة فيلم ${title}؟` : `How long is ${title}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: isAr
-            ? `مدة الفيلم ${movie.duration} دقيقة.`
-            : `${title} runs for ${movie.duration} minutes.`,
-        },
-      },
-    ],
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   }
 
   return (
@@ -142,6 +106,32 @@ function MovieJsonLd({ movie, locale }: { movie: Awaited<ReturnType<typeof getMo
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
     </>
   )
+}
+
+function buildFaqs(movie: Movie, locale: string, title: string, director: string): Faq[] {
+  const cast = movie.cast.filter(Boolean).slice(0, 4).map((n) => personName(n, locale)).join(locale === 'ar' ? '، ' : ', ')
+  const score = `${movie.rating_overall}/10`
+  const faqs = [
+    {
+      q: pick(locale, `من أبطال فيلم ${title}؟`, `Who stars in ${title}?`, `¿Quién actúa en ${title}?`),
+      a: cast && pick(locale, `من أبطاله: ${cast}.`, `The cast includes ${cast}.`, `En el reparto están ${cast}.`),
+    },
+    {
+      q: pick(locale, `من أخرج فيلم ${title}؟`, `Who directed ${title}?`, `¿Quién dirigió ${title}?`),
+      a: pick(locale, `أخرجه ${director}، وصدر عام ${movie.year}.`, `${movie.director} directed it. It was released in ${movie.year}.`, `La dirigió ${movie.director} y se estrenó en ${movie.year}.`),
+    },
+    {
+      q: pick(locale, `كم مدة فيلم ${title}؟`, `How long is ${title}?`, `¿Cuánto dura ${title}?`),
+      a: pick(locale, `مدته ${movie.duration} دقيقة.`, `It runs for ${movie.duration} minutes.`, `Dura ${movie.duration} minutos.`),
+    },
+    {
+      q: pick(locale, `ما تقييم فيلم ${title}؟`, `What is ${title} rated?`, `¿Qué nota tiene ${title}?`),
+      a: movie.audience_score
+        ? pick(locale, `تقييم الجمهور له في TMDB هو ${score}.`, `Its audience rating on TMDB is ${score}.`, `Su valoración del público en TMDB es ${score}.`)
+        : pick(locale, `تقييم محررينا له ${score}، وتقييمه في IMDb هو ${movie.imdb_rating}/10.`, `Our editors gave it ${score}. Its IMDb score is ${movie.imdb_rating}/10.`, `Nuestra redacción le da ${score} y en IMDb tiene ${movie.imdb_rating}/10.`),
+    },
+  ]
+  return faqs.filter((f) => f.a)
 }
 
 function buildVerdict(movie: Movie, title: string, pros: string[], tpl: Record<string, string>): string {
@@ -170,8 +160,9 @@ export default async function MoviePage({ params }: Props) {
   const description = getMovieDescription(movie, locale)
   const title = isRTL ? movie.title_ar : movie.title
   const director = isRTL ? movie.director_ar : movie.director
-  const pros = (isRTL ? movie.pros_ar : movie.pros_en) || []
-  const cons = (isRTL ? movie.cons_ar : movie.cons_en) || []
+  // Strengths and weaknesses exist in Arabic and English only
+  const pros = (isRTL ? movie.pros_ar : locale === 'en' ? movie.pros_en : []) || []
+  const cons = (isRTL ? movie.cons_ar : locale === 'en' ? movie.cons_en : []) || []
 
   const related = (await getMovies())
     .filter((m) => m.slug !== movie.slug && m.genres.some((g) => movie.genres.includes(g)))
@@ -194,12 +185,13 @@ export default async function MoviePage({ params }: Props) {
 
   const genres = movie.genres.map((g) => ({ key: g, name: tg(g) }))
   const actorSlugs = new Set((await getAllActors()).map((a) => a.slug))
-  const verdict = buildVerdict(movie, title, pros, t.raw('verdictTemplates') as Record<string, string>)
+  const verdict = movie.audience_score ? undefined : buildVerdict(movie, title, pros, t.raw('verdictTemplates') as Record<string, string>)
+  const faqs = buildFaqs(movie, locale, title, director)
   const BASE = SITE_URL
 
   return (
     <>
-      <MovieJsonLd movie={movie} locale={locale} />
+      <MovieJsonLd movie={movie} locale={locale} faqs={faqs} />
       <BreadcrumbJsonLd crumbs={[
         { name: t('breadcrumbHome'), url: `${BASE}/${locale}` },
         { name: t('breadcrumbMovies'), url: `${BASE}/${locale}/movies` },
@@ -218,12 +210,12 @@ export default async function MoviePage({ params }: Props) {
             director={director}
             genres={genres}
             labels={{
-              eyebrow: t('reviewEyebrow'),
+              eyebrow: movie.audience_score ? t('guideEyebrow') : t('reviewEyebrow'),
               directedBy: t('directedBy'),
               minutes: t('minutes'),
               released: t('released'),
               outOf: t('outOf'),
-              editorsRating: t('editorsRating'),
+              editorsRating: movie.audience_score ? t('audienceRating') : t('editorsRating'),
               watchNow: t('watchNowPrime'),
               addToList: t('addToList'),
               inMyList: t('inMyList'),
@@ -238,7 +230,7 @@ export default async function MoviePage({ params }: Props) {
                 description={description}
                 verdict={verdict}
                 ratings={ratingBreakdown}
-                labels={{ fullReview: t('fullReview'), verdict: t('verdict'), ratingBreakdown: t('ratingBreakdown') }}
+                labels={{ fullReview: t('plot'), verdict: t('verdict'), ratingBreakdown: t('ratingBreakdown') }}
               />
               <MovieProsCons
                 pros={pros}
@@ -246,6 +238,8 @@ export default async function MoviePage({ params }: Props) {
                 labels={{ prosAndCons: t('prosAndCons'), strengths: t('strengths'), weaknesses: t('weaknesses') }}
               />
               <MovieCast cast={movie.cast} locale={locale} actorSlugs={actorSlugs} labels={{ cast: t('cast'), castRole: t('castRole') }} />
+
+              <MovieFaq heading={t('faq')} items={faqs} />
 
               <AdUnit slot="1234567890" format="horizontal" className="mb-14 overflow-hidden" />
 

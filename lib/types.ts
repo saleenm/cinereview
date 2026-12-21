@@ -1,6 +1,6 @@
 export type Locale = 'ar' | 'en' | 'fr' | 'es' | 'tr' | 'de' | 'ja' | 'pt'
 
-export const LOCALES: Locale[] = ['ar', 'en', 'fr', 'es', 'tr', 'de', 'ja', 'pt']
+export const LOCALES: Locale[] = ['ar', 'en', 'es']
 
 export const LOCALE_NAMES: Record<Locale, string> = {
   ar: 'العربية',
@@ -97,7 +97,9 @@ export interface Movie {
   rating_music: number
   // External ratings
   imdb_rating: number
-  rotten_tomatoes: number     // percentage
+  rotten_tomatoes?: number    // percentage, only when verified
+  /** true when the score is the TMDB audience rating, not an editor's review */
+  audience_score?: boolean
   metacritic?: number
   // Meta
   duration: number            // minutes
@@ -106,7 +108,6 @@ export interface Movie {
   budget_million?: number
   box_office_million?: number
   awards?: string
-  reviews_count: number
   is_featured: boolean
   release_date: string
   tags: string[]

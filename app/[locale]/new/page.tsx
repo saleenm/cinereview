@@ -19,23 +19,13 @@ export function generateStaticParams() {
 const PAGE_META: Record<string, { title: string; description: string }> = {
   ar: { title: 'ما الجديد — أحدث الأفلام المضافة', description: 'آخر الأفلام التي أضفناها إلى سينيريفيو — اكتشف ما وصل جديداً' },
   en: { title: 'What\'s New — Latest Added Films', description: 'The newest films added to CineReview — discover what just arrived' },
-  fr: { title: 'Quoi de neuf — Derniers films ajoutés', description: 'Les nouveaux films ajoutés à CineReview' },
   es: { title: 'Novedades — Últimas películas añadidas', description: 'Las películas más recientes añadidas a CineReview' },
-  tr: { title: 'Yenilikler — Son Eklenen Filmler', description: 'CineReview\'a eklenen en yeni filmler' },
-  de: { title: 'Neuheiten — Zuletzt hinzugefügte Filme', description: 'Die neuesten Filme bei CineReview' },
-  ja: { title: '新着 — 最近追加された映画', description: 'CineReviewに追加された最新の映画' },
-  pt: { title: 'Novidades — Últimos filmes adicionados', description: 'Os filmes mais recentes adicionados ao CineReview' },
 }
 
 const UI: Record<string, Record<string, string>> = {
   ar: { heading: '✨ ما الجديد', sub: 'أحدث الأفلام المضافة إلى موقعنا', badge: 'جديد', allLoaded: 'هذه جميع الأفلام المضافة حديثاً' },
   en: { heading: '✨ What\'s New', sub: 'The latest films added to our database', badge: 'New', allLoaded: 'All recently added films shown' },
-  fr: { heading: '✨ Quoi de neuf', sub: 'Les derniers films ajoutés à notre base', badge: 'Nouveau', allLoaded: 'Tous les films récents affichés' },
   es: { heading: '✨ Novedades', sub: 'Las últimas películas añadidas', badge: 'Nuevo', allLoaded: 'Todos los filmes recientes mostrados' },
-  tr: { heading: '✨ Yenilikler', sub: 'En son eklenen filmler', badge: 'Yeni', allLoaded: 'Tüm yeni filmler gösterildi' },
-  de: { heading: '✨ Neuheiten', sub: 'Die neuesten hinzugefügten Filme', badge: 'Neu', allLoaded: 'Alle neuen Filme angezeigt' },
-  ja: { heading: '✨ 新着情報', sub: '最近追加された映画', badge: '新着', allLoaded: 'すべての新着映画を表示' },
-  pt: { heading: '✨ Novidades', sub: 'Os últimos filmes adicionados', badge: 'Novo', allLoaded: 'Todos os filmes recentes exibidos' },
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

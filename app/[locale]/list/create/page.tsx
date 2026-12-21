@@ -1,5 +1,6 @@
 'use client'
 
+import { pick } from '@/lib/pick'
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
@@ -14,16 +15,16 @@ interface Movie {
 }
 
 const LABELS: Record<string, Record<string, string>> = {
-  pageTitle:     { ar: 'إنشاء قائمة أفلام', en: 'Create a Film List', fr: 'Créer une liste', es: 'Crear una lista', tr: 'Film Listesi Oluştur', de: 'Filmliste erstellen', ja: 'リストを作成', pt: 'Criar lista' },
-  namePlaceholder: { ar: 'اسم القائمة (مثال: أفلامي المفضلة)', en: 'List name (e.g. My Top Picks)', fr: 'Nom de la liste', es: 'Nombre de la lista', tr: 'Liste adı', de: 'Listenname', ja: 'リスト名', pt: 'Nome da lista' },
-  descPlaceholder: { ar: 'وصف اختياري...', en: 'Optional description...', fr: 'Description optionnelle...', es: 'Descripción opcional...', tr: 'Açıklama (isteğe bağlı)...', de: 'Optionale Beschreibung...', ja: '説明（任意）...', pt: 'Descrição opcional...' },
-  searchPlaceholder: { ar: 'ابحث عن فيلم للإضافة...', en: 'Search a film to add...', fr: 'Rechercher un film...', es: 'Buscar película...', tr: 'Film ara...', de: 'Film suchen...', ja: '映画を検索...', pt: 'Pesquisar filme...' },
-  createBtn:     { ar: 'إنشاء القائمة', en: 'Create List', fr: 'Créer la liste', es: 'Crear lista', tr: 'Listeyi oluştur', de: 'Liste erstellen', ja: 'リストを作成', pt: 'Criar lista' },
-  shareMsg:      { ar: 'القائمة جاهزة! شارك الرابط:', en: 'List created! Share this link:', fr: 'Liste créée ! Partagez ce lien :', es: '¡Lista creada! Comparte este enlace:', tr: 'Liste oluşturuldu! Bu bağlantıyı paylaşın:', de: 'Liste erstellt! Diesen Link teilen:', ja: 'リスト作成完了！このリンクをシェア：', pt: 'Lista criada! Compartilhe este link:' },
-  copied:        { ar: 'تم النسخ!', en: 'Copied!', fr: 'Copié !', es: '¡Copiado!', tr: 'Kopyalandı!', de: 'Kopiert!', ja: 'コピー完了！', pt: 'Copiado!' },
-  minMovies:     { ar: 'أضف فيلمين على الأقل', en: 'Add at least 2 films', fr: 'Ajoutez au moins 2 films', es: 'Agrega al menos 2 películas', tr: 'En az 2 film ekleyin', de: 'Mindestens 2 Filme hinzufügen', ja: '最低2本追加してください', pt: 'Adicione pelo menos 2 filmes' },
-  needName:      { ar: 'أدخل اسماً للقائمة', en: 'Enter a list name', fr: 'Entrez un nom', es: 'Ingresa un nombre', tr: 'Bir ad girin', de: 'Name eingeben', ja: 'リスト名を入力', pt: 'Digite um nome' },
-  remove:        { ar: 'إزالة', en: 'Remove', fr: 'Supprimer', es: 'Eliminar', tr: 'Kaldır', de: 'Entfernen', ja: '削除', pt: 'Remover' },
+  pageTitle:     { ar: 'إنشاء قائمة أفلام', en: 'Create a Film List', es: 'Crear una lista' },
+  namePlaceholder: { ar: 'اسم القائمة (مثال: أفلامي المفضلة)', en: 'List name (e.g. My Top Picks)', es: 'Nombre de la lista' },
+  descPlaceholder: { ar: 'وصف اختياري...', en: 'Optional description...', es: 'Descripción opcional...' },
+  searchPlaceholder: { ar: 'ابحث عن فيلم للإضافة...', en: 'Search a film to add...', es: 'Buscar película...' },
+  createBtn:     { ar: 'إنشاء القائمة', en: 'Create List', es: 'Crear lista' },
+  shareMsg:      { ar: 'القائمة جاهزة! شارك الرابط:', en: 'List created! Share this link:', es: '¡Lista creada! Comparte este enlace:' },
+  copied:        { ar: 'تم النسخ!', en: 'Copied!', es: '¡Copiado!' },
+  minMovies:     { ar: 'أضف فيلمين على الأقل', en: 'Add at least 2 films', es: 'Agrega al menos 2 películas' },
+  needName:      { ar: 'أدخل اسماً للقائمة', en: 'Enter a list name', es: 'Ingresa un nombre' },
+  remove:        { ar: 'إزالة', en: 'Remove', es: 'Eliminar' },
 }
 
 export default function CreateListPage() {
@@ -85,7 +86,7 @@ export default function CreateListPage() {
       <Header locale={locale} />
       <main className="max-w-3xl mx-auto px-4 py-10">
         <h1 className="text-3xl font-black text-white mb-2">📋 {L('pageTitle')}</h1>
-        <p className="text-gray-500 mb-8">{locale === 'ar' ? 'أنشئ قائمة أفلام وشاركها مع أصدقائك' : 'Build a film list and share it with friends'}</p>
+        <p className="text-gray-500 mb-8">{pick(locale, 'أنشئ قائمة أفلام وشاركها مع أصدقائك', 'Build a film list and share it with friends', 'Crea una lista de películas y compártela con amigos')}</p>
 
         {shareUrl ? (
           <div className="bg-gray-900 border border-green-500/30 rounded-2xl p-8 text-center">
@@ -98,7 +99,7 @@ export default function CreateListPage() {
               </button>
             </div>
             <Link href={shareUrl.replace(window.location.origin, '')} className="text-amber-400 hover:underline text-sm">
-              {locale === 'ar' ? 'عرض القائمة' : 'View List'} →
+              {pick(locale, 'عرض القائمة', 'View List', 'Ver lista')} →
             </Link>
           </div>
         ) : (
@@ -149,7 +150,7 @@ export default function CreateListPage() {
             {/* Selected films */}
             {selected.length > 0 && (
               <div className="space-y-2">
-                <p className="text-gray-500 text-xs">{selected.length} {locale === 'ar' ? 'فيلم مضاف' : 'films added'}</p>
+                <p className="text-gray-500 text-xs">{selected.length} {pick(locale, 'فيلم مضاف', 'films added', 'películas añadidas')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {selected.map((m, i) => (
                     <div key={m.slug} className="flex items-center gap-3 bg-gray-900 border border-gray-800 rounded-xl px-3 py-2">

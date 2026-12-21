@@ -42,7 +42,7 @@ export async function GET() {
           borderRadius: '999px', padding: '8px 24px', marginBottom: '24px',
           color: '#f59e0b', fontSize: '20px', fontWeight: 600,
         }}>
-          🎬  Professional Investigative Reviews
+          Plots, casts and ratings
         </div>
 
         {/* Title */}
@@ -60,21 +60,6 @@ export async function GET() {
           maxWidth: '800px', marginBottom: '40px',
         }}>
           Discover the World of Cinema
-        </div>
-
-        {/* Stats */}
-        <div style={{ display: 'flex', gap: '48px' }}>
-          {[
-            { num: '1000+', label: 'Films' },
-            { num: '8', label: 'Languages' },
-            { num: '13', label: 'Genres' },
-            { num: '100%', label: 'Free' },
-          ].map((s) => (
-            <div key={s.label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '40px', fontWeight: 900, color: '#f59e0b' }}>{s.num}</span>
-              <span style={{ fontSize: '18px', color: '#6b7280' }}>{s.label}</span>
-            </div>
-          ))}
         </div>
 
         {/* URL */}

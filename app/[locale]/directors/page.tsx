@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -5,12 +6,12 @@ import { Metadata } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import AdUnit from '@/components/AdUnit'
-import { getAllDirectors } from '@/lib/movies'
+import { getAllDirectors, MIN_DIRECTOR_FILMS } from '@/lib/movies'
 import { LOCALES } from '@/lib/types'
 import { SITE_URL } from '@/lib/site'
 
 const BASE = SITE_URL
-const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
+const LANGS = ['ar', 'en', 'es']
 
 interface Props { params: Promise<{ locale: string }> }
 
@@ -41,7 +42,7 @@ export default async function DirectorsPage({ params }: Props) {
   const t = await getTranslations('directorPage')
   const isRTL = locale === 'ar'
   const directors = (await getAllDirectors())
-  const sorted = [...directors].sort((a, b) => b.movies.length - a.movies.length)
+  const sorted = directors.filter((d) => d.movies.length >= MIN_DIRECTOR_FILMS).sort((a, b) => b.movies.length - a.movies.length)
 
   return (
     <>
@@ -60,8 +61,8 @@ export default async function DirectorsPage({ params }: Props) {
             <h1 className="text-3xl md:text-5xl font-black text-white mb-3 leading-tight">{t('directorsTitle')}</h1>
             <p className="text-gray-400 text-lg max-w-2xl">{t('directorsSubtitle')}</p>
             <div className="flex items-center gap-2 mt-4">
-              <span className="text-2xl font-black text-amber-400">{directors.length}</span>
-              <span className="text-gray-500 text-sm">{isRTL ? 'مخرج في القاعدة' : 'directors in database'}</span>
+              <span className="text-2xl font-black text-amber-400">{sorted.length}</span>
+              <span className="text-gray-500 text-sm">{pick(locale, 'مخرج في القاعدة', 'directors in database', 'directores')}</span>
             </div>
           </div>
         </section>

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { slugifyName } from '@/lib/movie-utils'
+import { personName } from '@/lib/people-ar'
 import SectionLabel from './SectionLabel'
 
 interface Props {
@@ -28,7 +29,7 @@ export default function MovieCast({ cast, locale, actorSlugs, labels }: Props) {
               <div className="relative mb-2.5 flex h-[150px] w-[120px] items-center justify-center overflow-hidden rounded-[2px] border border-cine-rule bg-[linear-gradient(160deg,#1c1611,#14100c)] transition-colors group-hover:border-cine-gold after:absolute after:inset-0 after:bg-[linear-gradient(180deg,transparent_60%,rgba(0,0,0,0.5))] after:content-['']">
                 <span aria-hidden className="font-display text-3xl text-cine-ink-faint">{initials(name)}</span>
               </div>
-              <div className="text-[13px] font-semibold text-cine-ink group-hover:text-cine-gold-bright">{name}</div>
+              <div className="text-[13px] font-semibold text-cine-ink group-hover:text-cine-gold-bright">{personName(name, locale)}</div>
               {i < 2 && <div className="mt-0.5 text-[11.5px] text-cine-ink-faint">{labels.castRole}</div>}
             </>
           )

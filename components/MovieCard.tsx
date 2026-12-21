@@ -1,11 +1,14 @@
 'use client'
 
+import { pick } from '@/lib/pick'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState } from 'react'
 import { Movie } from '@/lib/types'
 import { GENRE_ICONS, GENRE_COLORS } from '@/lib/types'
 import { getMovieDescription } from '@/lib/movie-utils'
+import ExternalScores from '@/components/ExternalScores'
+import { useTranslations } from 'next-intl'
 import StarRating from '@/components/StarRating'
 
 const FALLBACK_POSTER = 'https://image.tmdb.org/t/p/w500/wwemzKWzjKYJFfCeiB57q3r4Bcm.png'
@@ -50,8 +53,9 @@ export default function MovieCard({ movie, locale, variant = 'default' }: Props)
   const href = `/${locale}/movies/${movie.slug}`
   const desc = getMovieDescription(movie, locale)
   const isRTL = locale === 'ar'
+  const tg = useTranslations('genres')
   const primaryGenre = movie.genres[0]
-  const durationLabel = locale === 'ar' ? 'د' : locale === 'ja' ? '分' : 'm'
+  const durationLabel = locale === 'ar' ? ' د' : ' min'
 
   // ── Featured variant ──────────────────────────────────────────
   if (variant === 'featured') {
@@ -72,7 +76,7 @@ export default function MovieCard({ movie, locale, variant = 'default' }: Props)
             <RatingBadge value={movie.rating_overall} />
             {movie.is_featured && (
               <span className="bg-amber-500/90 text-gray-950 text-[10px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-wide">
-                {isRTL ? 'مميز' : 'Top'}
+                {pick(locale, 'مميز', 'Top', 'Top')}
               </span>
             )}
           </div>
@@ -96,15 +100,9 @@ export default function MovieCard({ movie, locale, variant = 'default' }: Props)
           </p>
           {desc && <p className="text-gray-400 text-sm line-clamp-2 leading-relaxed">{desc}</p>}
           <div className="mt-3 flex items-center gap-3 pt-3 border-t border-gray-800/60">
-            <span className="text-xs text-gray-500 flex items-center gap-1">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="text-yellow-500"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              {movie.imdb_rating}
-            </span>
-            <span className={`text-xs font-semibold flex items-center gap-0.5 ${movie.rotten_tomatoes >= 75 ? 'text-green-400' : movie.rotten_tomatoes >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
-              🍅 {movie.rotten_tomatoes}%
-            </span>
+            <span className="text-xs"><ExternalScores movie={movie} /></span>
             <span className={`ms-auto text-xs px-2 py-0.5 rounded-full border ${GENRE_COLORS[primaryGenre]}`}>
-              {GENRE_ICONS[primaryGenre]} {primaryGenre}
+              {GENRE_ICONS[primaryGenre]} {tg(primaryGenre)}
             </span>
           </div>
         </div>
@@ -155,7 +153,7 @@ export default function MovieCard({ movie, locale, variant = 'default' }: Props)
         {movie.is_featured && (
           <div className="absolute top-2 end-2">
             <span className="bg-amber-500 text-gray-950 text-[10px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-wide shadow-lg">
-              {isRTL ? 'مميز' : 'TOP'}
+              {pick(locale, 'مميز', 'TOP', 'TOP')}
             </span>
           </div>
         )}
@@ -177,19 +175,9 @@ export default function MovieCard({ movie, locale, variant = 'default' }: Props)
         {isRTL && (
           <p className="text-gray-600 text-[11px] truncate">{movie.title}</p>
         )}
-        <p className="text-gray-500 text-xs truncate">{movie.director} · {movie.year}</p>
+        <p className="text-gray-500 text-xs truncate">{isRTL ? movie.director_ar : movie.director} · {movie.year}</p>
         <div className="mt-auto pt-2 space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-gray-500 flex items-center gap-0.5">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" className="text-yellow-500">
-                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-              </svg>
-              {movie.imdb_rating}
-            </span>
-            <span className={`font-semibold ${movie.rotten_tomatoes >= 75 ? 'text-green-400' : movie.rotten_tomatoes >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
-              🍅 {movie.rotten_tomatoes}%
-            </span>
-          </div>
+          <div className="text-xs"><ExternalScores movie={movie} /></div>
           <StarRating movieSlug={movie.slug} size="sm" />
         </div>
       </div>

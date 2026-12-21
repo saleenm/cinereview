@@ -5,18 +5,30 @@ import type { Movie } from './types'
 const DESCRIPTION_KEYS: Record<string, keyof Movie> = {
   ar: 'description_ar',
   en: 'description_en',
-  fr: 'description_fr',
   es: 'description_es',
-  tr: 'description_tr',
-  de: 'description_de',
-  ja: 'description_ja',
-  pt: 'description_pt',
 }
 
 /** Localized description, falling back to English. Empty for listing cards. */
 export function getMovieDescription(movie: Movie, locale: string): string {
   const key = DESCRIPTION_KEYS[locale] || 'description_en'
   return ((movie[key] as string) || movie.description_en || '') as string
+}
+
+/** True when the film has a story written in `locale` (not an English fallback). */
+export function hasLocalText(movie: Movie, locale: string): boolean {
+  if (locale === 'ar') return /[\u0600-\u06FF]/.test(movie.description_ar || '')
+  if (locale === 'es') return Boolean(movie.description_es) && movie.description_es !== movie.description_en
+  return Boolean(movie.description_en)
+}
+
+/** Arabic counting: فيلم واحد، فيلمان، 3 أفلام، 11 فيلماً، 100 فيلم */
+export function filmCount(n: number, locale: string): string {
+  if (locale === 'es') return `${n} ${n === 1 ? 'película' : 'películas'}`
+  if (locale !== 'ar') return `${n} ${n === 1 ? 'film' : 'films'}`
+  if (n === 1) return 'فيلم واحد'
+  if (n === 2) return 'فيلمان'
+  const r = n % 100
+  return r >= 3 && r <= 10 ? `${n} أفلام` : r >= 11 ? `${n} فيلماً` : `${n} فيلم`
 }
 
 export function slugifyName(name: string): string {
@@ -97,3 +109,14 @@ export function queryMovies(source: Movie[], opts?: MovieQuery): Movie[] {
 
   return movies
 }
+
+function displayName(type: 'region' | 'language', value: string, locale: string): string {
+  if (!/^[A-Za-z]{2}$/.test(value || '')) return value
+  try {
+    return new Intl.DisplayNames([locale], { type }).of(type === 'region' ? value.toUpperCase() : value.toLowerCase()) || value
+  } catch {
+    return value
+  }
+}
+export const countryName = (code: string, locale: string) => displayName('region', code, locale)
+export const languageName = (code: string, locale: string) => displayName('language', code, locale)

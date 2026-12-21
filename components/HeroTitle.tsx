@@ -1,9 +1,11 @@
 'use client'
 
+import { pick } from '@/lib/pick'
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 
-export default function HeroTitle({ isRTL }: { isRTL: boolean }) {
+export default function HeroTitle({ locale }: { locale: string }) {
+  const isRTL = locale === 'ar'
   const cinemaRef  = useRef<HTMLSpanElement>(null)
   const worldRef   = useRef<HTMLSpanElement>(null)
   const lineRef    = useRef<HTMLDivElement>(null)
@@ -172,7 +174,7 @@ export default function HeroTitle({ isRTL }: { isRTL: boolean }) {
           willChange: 'transform, opacity',
         }}
       >
-        {isRTL ? 'عالم السينما' : 'WORLD'}
+        {pick(locale, 'عالم السينما', 'WORLD', 'MUNDO')}
       </span>
 
       {/* ── Decorative bottom line ── */}

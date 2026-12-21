@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -7,6 +8,7 @@ import { LOCALES, GENRE_ICONS, GENRE_COLORS } from '@/lib/types'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import AdUnit from '@/components/AdUnit'
+import ExternalScores from '@/components/ExternalScores'
 import RatingCircle from '@/components/RatingCircle'
 import WatchlistButton from '@/components/WatchlistButton'
 import PushNotificationButton from '@/components/PushNotificationButton'
@@ -20,7 +22,7 @@ export async function generateStaticParams() {
 }
 
 const BASE = SITE_URL
-const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
+const LANGS = ['ar', 'en', 'es']
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
@@ -63,7 +65,7 @@ export default async function MovieOfDayPage({ params }: Props) {
     return allMovies[idx]
   })
 
-  const today = new Date().toLocaleDateString(locale === 'ar' ? 'ar-SA' : locale, {
+  const today = new Date().toLocaleDateString(locale === 'ar' ? 'ar-SA-u-ca-gregory' : locale, {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   })
 
@@ -73,7 +75,7 @@ export default async function MovieOfDayPage({ params }: Props) {
   return (
     <>
       <BreadcrumbJsonLd crumbs={[
-        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
+        { name: pick(locale, 'الرئيسية', 'Home', 'Inicio'), url: `${SITE_URL}/${locale}` },
         { name: t('title'), url: shareUrl },
       ]} />
       <Header locale={locale} />
@@ -129,20 +131,14 @@ export default async function MovieOfDayPage({ params }: Props) {
               {/* Rating circle */}
               <div className="rounded-2xl p-5 flex flex-col items-center gap-3"
                 style={{ background: 'radial-gradient(ellipse at top, rgba(245,158,11,0.1) 0%, rgba(13,17,23,0.9) 70%)', border: '1px solid rgba(245,158,11,0.3)' }}>
-                <p className="text-amber-400 text-xs font-bold uppercase tracking-widest">{tm('ourRating')}</p>
+                <p className="text-amber-400 text-xs font-bold uppercase tracking-widest">{movie.audience_score ? tm('audienceRating') : tm('ourRating')}</p>
                 <RatingCircle value={movie.rating_overall} size="lg" />
-                <div className="flex gap-4 text-sm text-gray-400">
-                  <span className="flex items-center gap-1">
-                    <svg width="11" height="11" fill="#f59e0b" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                    {movie.imdb_rating}
-                  </span>
-                  <span>🍅 {movie.rotten_tomatoes}%</span>
-                </div>
+                <div className="text-sm"><ExternalScores movie={movie} /></div>
               </div>
 
               {/* Watchlist */}
               <WatchlistButton slug={movie.slug} title={movie.title} />
-              <PushNotificationButton locale={locale} />
+              {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && <PushNotificationButton locale={locale} />}
 
               {/* Share */}
               <div className="bg-gray-900/80 border border-gray-800/60 rounded-2xl p-4">
@@ -243,7 +239,7 @@ export default async function MovieOfDayPage({ params }: Props) {
               {pastFilms.map((m, i) => {
                 const mTitle = isRTL ? m.title_ar : m.title
                 const d = new Date(now.getTime() - (i + 1) * 86400000)
-                const dayLabel = d.toLocaleDateString(locale === 'ar' ? 'ar-SA' : locale, { weekday: 'short', day: 'numeric', month: 'short' })
+                const dayLabel = d.toLocaleDateString(locale === 'ar' ? 'ar-SA-u-ca-gregory' : locale, { weekday: 'short', day: 'numeric', month: 'short' })
                 return (
                   <Link key={m.slug} href={`/${locale}/movies/${m.slug}`}
                     className="group bg-gray-900/80 border border-gray-800/60 hover:border-amber-500/40 rounded-xl overflow-hidden transition-all card-glow">

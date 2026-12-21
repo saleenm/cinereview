@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Metadata } from 'next'
 import Header from '@/components/Header'
@@ -18,8 +19,8 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const isAr = locale === 'ar'
   const top = (await getMovies({ sort: 'rating', limit: 1 }))[0]
   const ogImage = top?.backdrop_url || `${BASE}/logos/icon-512.png`
-  const title = isAr ? 'جميع الأفلام | سينيريفيو' : 'All Movies | CineReview'
-  const description = isAr ? 'تصفّح 1000+ فيلم مع فلاتر النوع والتقييم والعقد الزمني' : 'Browse 1000+ movies with genre, rating, and decade filters'
+  const title = pick(locale, 'جميع الأفلام | سينيريفيو', 'All Movies | CineReview', 'Todas las películas | CineReview')
+  const description = pick(locale, 'تصفّح الأفلام حسب النوع والتقييم والعقد', 'Browse films by genre, rating and decade', 'Explora películas por género, nota y década')
   const hasFilters = !!(sp.genre || sp.decade || sp.lang || sp.rating || (sp.sort && sp.sort !== 'rating') || (sp.page && parseInt(sp.page) > 1))
   return {
     title, description,
@@ -133,7 +134,7 @@ export default async function MoviesPage({ params, searchParams }: Props) {
                   <span className="text-amber-400 font-bold">{allFiltered.length}</span> {t('filmsUnit')}
                   {activeFiltersCount > 0 && (
                     <span className="ms-2 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-xs font-semibold border border-amber-500/25">
-                      {activeFiltersCount} {isRTL ? 'فلتر نشط' : 'active filters'}
+                      {activeFiltersCount} {pick(locale, 'فلتر نشط', 'active filters', 'filtros activos')}
                     </span>
                   )}
                 </p>
@@ -143,7 +144,7 @@ export default async function MoviesPage({ params, searchParams }: Props) {
                 <Link href={`/${locale}/movies`}
                   className="px-4 py-2 rounded-xl bg-gray-800/80 border border-gray-700/60 text-sm text-gray-400 hover:text-white hover:border-gray-600 transition-all flex items-center gap-2">
                   <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                  {isRTL ? 'إعادة ضبط' : 'Reset filters'}
+                  {pick(locale, 'إعادة ضبط', 'Reset filters', 'Quitar filtros')}
                 </Link>
               )}
             </div>
@@ -158,7 +159,7 @@ export default async function MoviesPage({ params, searchParams }: Props) {
             {/* Genre row */}
             <div>
               <p className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-2.5">
-                {isRTL ? 'النوع' : 'Genre'}
+                {pick(locale, 'النوع', 'Genre', 'Género')}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 <Link href={buildUrl({ genre: 'all', page: '1' })}
@@ -306,7 +307,7 @@ export default async function MoviesPage({ params, searchParams }: Props) {
               </div>
               <p className="text-lg font-semibold">{t('noFilms')}</p>
               <Link href={`/${locale}/movies`} className="mt-4 inline-block text-amber-400 hover:text-amber-300 text-sm transition-colors">
-                {isRTL ? 'عرض جميع الأفلام' : 'Show all films'} →
+                {pick(locale, 'عرض جميع الأفلام', 'Show all films', 'Ver todas las películas')} →
               </Link>
             </div>
           )}
@@ -358,9 +359,7 @@ export default async function MoviesPage({ params, searchParams }: Props) {
           {/* Page info */}
           {totalPages > 1 && (
             <p className="text-center text-xs text-gray-600 mt-3">
-              {isRTL
-                ? `صفحة ${activePage} من ${totalPages}`
-                : `Page ${activePage} of ${totalPages}`}
+              {pick(locale, `صفحة ${activePage} من ${totalPages}`, `Page ${activePage} of ${totalPages}`, `Página ${activePage} de ${totalPages}`)}
             </p>
           )}
 

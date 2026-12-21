@@ -1,11 +1,12 @@
 'use client'
 
+import { pick } from '@/lib/pick'
 import { useState, useEffect } from 'react'
 
 const LABELS: Record<string, Record<string, string>> = {
-  subscribe:   { ar: '🔔 فيلم اليوم يومياً', en: '🔔 Daily Film Alert', fr: '🔔 Film du jour', es: '🔔 Alerta diaria', tr: '🔔 Günlük film', de: '🔔 Täglicher Film', ja: '🔔 毎日映画通知', pt: '🔔 Alerta diário' },
-  subscribed:  { ar: '✅ مفعّل', en: '✅ Subscribed', fr: '✅ Abonné', es: '✅ Suscrito', tr: '✅ Abone', de: '✅ Abonniert', ja: '✅ 登録済み', pt: '✅ Inscrito' },
-  unsupported: { ar: 'المتصفح لا يدعم الإشعارات', en: 'Browser not supported', fr: 'Navigateur non supporté', es: 'Navegador no soportado', tr: 'Tarayıcı desteklenmiyor', de: 'Browser nicht unterstützt', ja: 'ブラウザ非対応', pt: 'Navegador não suportado' },
+  subscribe:   { ar: '🔔 فيلم اليوم يومياً', en: '🔔 Daily Film Alert', es: '🔔 Alerta diaria' },
+  subscribed:  { ar: '✅ مفعّل', en: '✅ Subscribed', es: '✅ Suscrito' },
+  unsupported: { ar: 'المتصفح لا يدعم الإشعارات', en: 'Browser not supported', es: 'Navegador no soportado' },
 }
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || ''
@@ -56,7 +57,7 @@ export default function PushNotificationButton({ locale = 'en' }: { locale?: str
       })
 
       reg.showNotification('CineReview 🎬', {
-        body: locale === 'ar' ? 'ستصلك إشعارات بأفضل الأفلام يومياً!' : "You'll get daily film recommendations!",
+        body: pick(locale, 'ستصلك إشعارات بأفضل الأفلام يومياً!', "You'll get daily film recommendations!", '¡Recibirás una recomendación diaria!'),
         icon: '/logos/icon-192.png',
       })
 

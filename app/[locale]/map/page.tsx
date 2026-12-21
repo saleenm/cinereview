@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import Link from 'next/link'
 import Image from 'next/image'
 import { getMovies } from '@/lib/movies'
@@ -10,13 +11,13 @@ import { setRequestLocale } from 'next-intl/server'
 interface Props { params: Promise<{ locale: string }> }
 
 const BASE = SITE_URL
-const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
+const LANGS = ['ar', 'en', 'es']
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   setRequestLocale(locale)
-  const title = locale === 'ar' ? 'أفلام حول العالم | CineReview' : 'Movies Around the World | CineReview'
-  const description = locale === 'ar' ? 'اكتشف أفلاماً من كل دولة حول العالم' : 'Discover films from every country around the world'
+  const title = pick(locale, 'أفلام حول العالم | CineReview', 'Movies Around the World | CineReview', 'Cine del mundo | CineReview')
+  const description = pick(locale, 'اكتشف أفلاماً من كل دولة حول العالم', 'Discover films from every country around the world', 'Descubre películas de todos los países')
   return {
     title,
     description,
@@ -116,12 +117,10 @@ export default async function MapPage({ params }: Props) {
       <Header locale={locale} />
       <main className="max-w-6xl mx-auto px-4 py-10">
         <h1 className="text-3xl font-black text-white mb-2">
-          🗺️ {isRTL ? 'أفلام حول العالم' : 'Movies Around the World'}
+          🗺️ {pick(locale, 'أفلام حول العالم', 'Movies Around the World', 'Cine del mundo')}
         </h1>
         <p className="text-gray-500 mb-10">
-          {isRTL
-            ? `${movies.length} فيلم من ${groups.length} لغة حول العالم`
-            : `${movies.length} films from ${groups.length} languages worldwide`}
+          {pick(locale, `${movies.length} فيلم من ${groups.length} لغة حول العالم`, `${movies.length} films from ${groups.length} languages worldwide`, `${movies.length} películas en ${groups.length} idiomas`)}
         </p>
 
         {Object.entries(REGIONS).map(([regionKey, regionInfo]) => {
@@ -139,7 +138,7 @@ export default async function MapPage({ params }: Props) {
                       <span className="text-3xl">{info.flag}</span>
                       <div>
                         <h3 className="text-white font-black text-lg">{isRTL ? info.country_ar : info.country}</h3>
-                        <p className="text-gray-500 text-sm">{films.length} {isRTL ? 'فيلم' : 'films'}</p>
+                        <p className="text-gray-500 text-sm">{films.length} {pick(locale, 'فيلم', 'films', 'películas')}</p>
                       </div>
                     </div>
                     <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
@@ -158,7 +157,7 @@ export default async function MapPage({ params }: Props) {
                         <Link href={`/${locale}/movies?lang=${lang}`}
                           className="flex-shrink-0 w-20 h-28 rounded-xl bg-gray-800 border border-gray-700 flex flex-col items-center justify-center gap-1 hover:bg-gray-700 transition-colors">
                           <span className="text-amber-400 font-black text-lg">+{films.length - 8}</span>
-                          <span className="text-gray-500 text-xs">{isRTL ? 'المزيد' : 'more'}</span>
+                          <span className="text-gray-500 text-xs">{pick(locale, 'المزيد', 'more', 'más')}</span>
                         </Link>
                       )}
                     </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-export default function CinematicEffects() {
+export default function CinematicEffects({ loadingText }: { loadingText: string }) {
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
@@ -301,7 +301,7 @@ export default function CinematicEffects() {
         </div>
 
         <div style={{ fontSize:'0.55rem', letterSpacing:7, color:'rgba(212,168,82,0.35)', textTransform:'uppercase' }}>
-          جاري تحميل عالم السينما
+          {loadingText}
         </div>
       </div>
 

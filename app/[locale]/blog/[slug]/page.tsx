@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -66,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function formatDate(dateStr: string, locale: string) {
-  return new Date(dateStr).toLocaleDateString(locale === 'ar' ? 'ar-SA' : locale, {
+  return new Date(dateStr).toLocaleDateString(locale === 'ar' ? 'ar-SA-u-ca-gregory' : locale, {
     day: 'numeric', month: 'long', year: 'numeric',
   })
 }
@@ -253,7 +254,7 @@ export default async function BlogPostPage({ params }: Props) {
               {/* More Articles */}
               <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
                 <h3 className="font-bold text-white text-xs uppercase tracking-wide mb-4">
-                  📚 {isRTL ? 'مقالات أخرى' : 'More Articles'}
+                  📚 {pick(locale, 'مقالات أخرى', 'More Articles', 'Más artículos')}
                 </h3>
                 <div className="space-y-4">
                   {morePosts.map((p) => {

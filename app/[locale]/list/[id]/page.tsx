@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -66,14 +67,14 @@ export default async function ListViewPage({ params }: Props) {
             <div>
               <h1 className="text-3xl font-black text-white mb-2">📋 {list.name}</h1>
               {list.description && <p className="text-gray-400 text-sm mb-2">{list.description}</p>}
-              <p className="text-gray-600 text-xs">{movies.length} {isRTL ? 'فيلم' : 'films'} · {new Date(list.created_at).toLocaleDateString(locale === 'ar' ? 'ar' : 'en')}</p>
+              <p className="text-gray-600 text-xs">{movies.length} {pick(locale, 'فيلم', 'films', 'películas')} · {new Date(list.created_at).toLocaleDateString(locale === 'ar' ? 'ar' : 'en')}</p>
             </div>
             <div className="flex gap-2 flex-shrink-0">
               {/* Share buttons */}
               <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(list.name)}`}
                 target="_blank" rel="noopener noreferrer"
                 className="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white text-xs rounded-xl transition-colors">
-                𝕏 {isRTL ? 'شارك' : 'Share'}
+                𝕏 {pick(locale, 'شارك', 'Share', 'Compartir')}
               </a>
               <a href={`https://wa.me/?text=${encodeURIComponent(list.name + ' ' + shareUrl)}`}
                 target="_blank" rel="noopener noreferrer"
@@ -82,7 +83,7 @@ export default async function ListViewPage({ params }: Props) {
               </a>
               <Link href={`/${locale}/list/create`}
                 className="px-3 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 text-xs rounded-xl transition-colors">
-                + {isRTL ? 'إنشاء قائمة' : 'Create List'}
+                + {pick(locale, 'إنشاء قائمة', 'Create List', 'Crear lista')}
               </Link>
             </div>
           </div>
@@ -111,10 +112,10 @@ export default async function ListViewPage({ params }: Props) {
 
         {/* CTA */}
         <div className="mt-12 text-center">
-          <p className="text-gray-500 text-sm mb-4">{isRTL ? 'أنشئ قائمتك الخاصة وشاركها' : 'Create your own list and share it'}</p>
+          <p className="text-gray-500 text-sm mb-4">{pick(locale, 'أنشئ قائمتك الخاصة وشاركها', 'Create your own list and share it', 'Crea tu lista y compártela')}</p>
           <Link href={`/${locale}/list/create`}
             className="inline-flex items-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-400 text-gray-950 font-black rounded-xl transition-colors">
-            ✨ {isRTL ? 'إنشاء قائمة جديدة' : 'Create New List'}
+            ✨ {pick(locale, 'إنشاء قائمة جديدة', 'Create New List', 'Crear nueva lista')}
           </Link>
         </div>
       </main>

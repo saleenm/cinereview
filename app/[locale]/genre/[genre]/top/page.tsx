@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -48,7 +49,6 @@ function GenreTopJsonLd({ genre, movies, locale }: { genre: string; movies: Awai
         name: isAr ? m.title_ar : m.title,
         dateCreated: String(m.year),
         url: `${SITE_URL}/${locale}/movies/${m.slug}`,
-        aggregateRating: { '@type': 'AggregateRating', ratingValue: m.rating_overall, bestRating: 10 },
       },
     })),
   }
@@ -77,7 +77,7 @@ export default async function GenreTopPage({ params }: Props) {
     <>
       <GenreTopJsonLd genre={genre} movies={movies} locale={locale} />
       <BreadcrumbJsonLd crumbs={[
-        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
+        { name: pick(locale, 'الرئيسية', 'Home', 'Inicio'), url: `${SITE_URL}/${locale}` },
         { name: genreName, url: `${SITE_URL}/${locale}/genre/${genre}` },
         { name: tt('topLabel'), url: `${SITE_URL}/${locale}/genre/${genre}/top` },
       ]} />

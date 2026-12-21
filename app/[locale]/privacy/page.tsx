@@ -1,9 +1,10 @@
+import { pick } from '@/lib/pick'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { LOCALES } from '@/lib/types'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import { SITE_URL, SITE_HOST, CONTACT_EMAIL } from '@/lib/site'
+import { SITE_URL, SITE_HOST } from '@/lib/site'
 import { setRequestLocale } from 'next-intl/server'
 
 interface Props { params: Promise<{ locale: string }> }
@@ -17,10 +18,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   setRequestLocale(locale)
   const isAr = locale === 'ar'
   return {
-    title: isAr ? 'سياسة الخصوصية | سينيريفيو' : 'Privacy Policy | CineReview',
-    description: isAr
-      ? 'سياسة الخصوصية لموقع سينيريفيو — كيفية جمع واستخدام البيانات'
-      : 'CineReview Privacy Policy — how we collect and use data',
+    title: pick(locale, 'سياسة الخصوصية | سينيريفيو', 'Privacy Policy | CineReview', 'Política de privacidad | CineReview'),
+    description: pick(locale, 'سياسة الخصوصية لموقع سينيريفيو — كيفية جمع واستخدام البيانات', 'CineReview Privacy Policy — how we collect and use data', 'Política de privacidad de CineReview: qué datos usamos y cómo'),
     alternates: { canonical: `${SITE_URL}/${locale}/privacy` },
   }
 }
@@ -39,10 +38,10 @@ export default async function PrivacyPage({ params }: Props) {
         <section className="bg-gray-950 border-b border-gray-800 py-12">
           <div className="max-w-4xl mx-auto px-4">
             <h1 className="text-3xl md:text-4xl font-black text-white mb-2">
-              {isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
+              {pick(locale, 'سياسة الخصوصية', 'Privacy Policy', 'Política de privacidad')}
             </h1>
             <p className="text-gray-500 text-sm mt-3">
-              {isAr ? `آخر تحديث: ${LAST_UPDATED}` : `Last updated: ${LAST_UPDATED}`}
+              {pick(locale, `آخر تحديث: ${LAST_UPDATED}`, `Last updated: ${LAST_UPDATED}`, `Última actualización: ${LAST_UPDATED}`)}
             </p>
           </div>
         </section>
@@ -74,18 +73,14 @@ export default async function PrivacyPage({ params }: Props) {
 
               <Section title="الخدمات الخارجية">
                 <ul className="list-disc ms-5 space-y-1">
-                  <li><strong>Vercel:</strong> استضافة الموقع. قد يجمعون سجلات الوصول.</li>
+                  <li><strong>Cloudflare:</strong> استضافة الموقع. قد يجمعون سجلات الوصول.</li>
                   <li><strong>Supabase:</strong> قاعدة بياناتنا لحفظ القوائم المخصصة.</li>
                   <li><strong>TMDB:</strong> مصدر بيانات الأفلام والصور.</li>
                 </ul>
               </Section>
 
               <Section title="حقوقك">
-                يحق لك طلب حذف بياناتك الشخصية في أي وقت. تواصل معنا على: <strong>{CONTACT_EMAIL}</strong>
-              </Section>
-
-              <Section title="التواصل">
-                لأي استفسارات تتعلق بالخصوصية، راسلنا على: <strong>{CONTACT_EMAIL}</strong>
+                يحق لك طلب حذف بياناتك الشخصية في أي وقت. اكتب طلبك في قسم تقييمات الزوار ولا تضف فيه بيانات خاصة.
               </Section>
             </>
           ) : (
@@ -113,18 +108,14 @@ export default async function PrivacyPage({ params }: Props) {
 
               <Section title="Third-Party Services">
                 <ul className="list-disc ms-5 space-y-1">
-                  <li><strong>Vercel:</strong> Our hosting provider — may collect access logs.</li>
+                  <li><strong>Cloudflare:</strong> Our hosting provider — may collect access logs.</li>
                   <li><strong>Supabase:</strong> Our database for custom lists.</li>
                   <li><strong>TMDB:</strong> Source for movie data and images.</li>
                 </ul>
               </Section>
 
               <Section title="Your Rights">
-                You may request deletion of your personal data at any time. Contact us at: <strong>{CONTACT_EMAIL}</strong>
-              </Section>
-
-              <Section title="Contact">
-                For privacy-related inquiries, email us at: <strong>{CONTACT_EMAIL}</strong>
+                You may request deletion of your personal data at any time. Leave the request in the visitor reviews section, without adding private details.
               </Section>
             </>
           )}
@@ -132,11 +123,11 @@ export default async function PrivacyPage({ params }: Props) {
           <div className="flex gap-4 pt-4">
             <Link href={`/${locale}`}
               className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-sm transition-colors">
-              {isAr ? 'الرئيسية' : 'Home'}
+              {pick(locale, 'الرئيسية', 'Home', 'Inicio')}
             </Link>
             <Link href={`/${locale}/about`}
               className="px-5 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold text-sm border border-gray-700 transition-colors">
-              {isAr ? 'من نحن' : 'About Us'}
+              {pick(locale, 'من نحن', 'About Us', 'Quiénes somos')}
             </Link>
           </div>
         </div>

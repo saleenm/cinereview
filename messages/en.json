@@ -1,8 +1,8 @@
 {
   "site": {
     "name": "CineReview",
-    "tagline": "The Deepest Cinema Reviews",
-    "description": "Professional investigative film reviews in 8 languages"
+    "tagline": "Your film guide",
+    "description": "Film guide: plot, cast, rating and where to watch"
   },
   "nav": {
     "home": "Home",
@@ -25,7 +25,7 @@
   },
   "home": {
     "heroTitle": "Discover the World of Cinema",
-    "heroSubtitle": "In-depth investigative reviews of the greatest films of all time",
+    "heroSubtitle": "Plot, cast, rating and where to watch",
     "heroCta": "Browse Movies",
     "featuredTitle": "Featured",
     "latestTitle": "Latest Reviews",
@@ -47,11 +47,11 @@
     "viewAllFilms": "View all films",
     "filmOfDay": "Film of the Day",
     "readFullReview": "Read Full Review",
-    "badge": "Professional Investigative Reviews",
+    "badge": "Film guide",
     "directedBy": "Directed by",
     "quickInfo": "Quick Info",
-    "reviewMethodTitle": "We Review with Professional Methodology",
-    "reviewMethodText": "Every rating is built on 5 criteria: Story, Acting, Direction, Cinematography & Music — compared with IMDb and Rotten Tomatoes scores"
+    "reviewMethodTitle": "Where do the scores come from?",
+    "reviewMethodText": "Most scores are the TMDB audience rating. Films we reviewed ourselves carry our editors' rating."
   },
   "movie": {
     "ourRating": "Our Rating",
@@ -114,7 +114,11 @@
       "best": "Highlights: {pros}."
     },
     "addToList": "Add to my list",
-    "inMyList": "✓ In my list"
+    "inMyList": "✓ In my list",
+    "audienceRating": "Audience rating on TMDB",
+    "plot": "The Story",
+    "faq": "Quick answers",
+    "guideEyebrow": "Film guide"
   },
   "genres": {
     "all": "All",
@@ -134,7 +138,7 @@
   },
   "topRated": {
     "title": "Top Rated",
-    "subtitle": "The greatest films of all time based on our investigative ratings",
+    "subtitle": "The highest-rated films, sorted by score",
     "rank": "Rank"
   },
   "blog": {
@@ -151,7 +155,7 @@
   },
   "footer": {
     "rights": "All rights reserved",
-    "disclaimer": "Ratings are based on deep professional analysis"
+    "disclaimer": "Film data and audience ratings come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
   },
   "directorPage": {
     "films": "films",

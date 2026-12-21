@@ -1,28 +1,26 @@
 import { MetadataRoute } from 'next'
-import { getAllSlugs, getAllDirectors, getAvailableYears } from '@/lib/movies'
+import { getIndexableSlugs, getAllDirectors, getAllActors, getAvailableYears, MIN_ACTOR_FILMS, MIN_DIRECTOR_FILMS } from '@/lib/movies'
 import { getAllBlogPosts } from '@/lib/blog'
 import { COLLECTIONS } from '@/lib/collections'
-import { GENRE_KEYS } from '@/lib/types'
+import { GENRE_KEYS, LOCALES } from '@/lib/types'
 import { SITE_URL } from '@/lib/site'
 
 const BASE_URL = SITE_URL
 
-// Only submit ar + en to Google — crawl budget is limited for new sites.
-// Other locales (fr, es, tr, de, ja, pt) stay accessible via hreflang but
-// are not in the sitemap so Google focuses on the highest-value pages first.
-const SITEMAP_LOCALES = ['ar', 'en'] as const
+const SITEMAP_LOCALES = LOCALES
 
 function localizedUrls(path: string, priority: number, changeFreq: MetadataRoute.Sitemap[0]['changeFrequency']) {
   return SITEMAP_LOCALES.map((locale) => ({
     url: `${BASE_URL}/${locale}${path}`,
-    lastModified: new Date(),
     changeFrequency: changeFreq,
     priority,
   }))
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const slugs = (await getAllSlugs())
+  const movieUrls = (await Promise.all(
+    LOCALES.map(async (locale) => (await getIndexableSlugs(locale)).map((slug) => ({ url: `${BASE_URL}/${locale}/movies/${slug}` })))
+  )).flat()
 
   return [
     // Home pages
@@ -38,16 +36,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Genre top pages
     ...GENRE_KEYS.flatMap((g) => localizedUrls(`/genre/${g}/top`, 0.8, 'weekly')),
     // Movie detail pages
-    ...slugs.flatMap((slug) => localizedUrls(`/movies/${slug}`, 0.9, 'weekly')),
+    ...movieUrls,
     // Blog index
     ...localizedUrls('/blog', 0.8, 'daily'),
     // Blog posts — exclude auto-generated thin-content posts (noindex: true)
     ...(await getAllBlogPosts()).filter((p) => !p.noindex).flatMap((p) => localizedUrls(`/blog/${p.slug}`, 0.7, 'weekly')),
     // Directors
     ...localizedUrls('/directors', 0.8, 'weekly'),
-    ...(await getAllDirectors()).flatMap((d) => localizedUrls(`/director/${d.slug}`, 0.7, 'monthly')),
-    // Actors excluded from sitemap — thin content, hurts crawl budget.
-    // Pages are still accessible via internal links + hreflang.
+    ...(await getAllDirectors()).filter((d) => d.movies.length >= MIN_DIRECTOR_FILMS).flatMap((d) => localizedUrls(`/director/${d.slug}`, 0.7, 'monthly')),
+    // Actors with enough films to be worth a visit
+    ...localizedUrls('/actors', 0.8, 'weekly'),
+    ...(await getAllActors()).filter((a) => a.movies.length >= MIN_ACTOR_FILMS).flatMap((a) => localizedUrls(`/actor/${a.slug}`, 0.7, 'weekly')),
     // Best-of years
     ...localizedUrls('/best-of', 0.8, 'monthly'),
     ...(await getAvailableYears()).flatMap((y) => localizedUrls(`/best-of/${y}`, 0.7, 'monthly')),

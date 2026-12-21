@@ -3,8 +3,6 @@
  *
  * HOW TO SIGN UP:
  * 1. NordVPN:   https://nordvpn.com/affiliates/  → get your affiliate_id
- * 2. Surfshark: https://surfshark.com/affiliates/ → get your aff_id
- * 3. ExpressVPN:https://www.expressvpn.com/affiliates → get your offer_id
  * 4. JustWatch: https://www.justwatch.com/us/partner → apply, then impact.com gives you link
  * 5. MUBI:      https://www.impact.com (search MUBI) → affiliate link
  * 6. Shahid:    https://www.shahid.net/en/advertise → contact them
@@ -12,54 +10,21 @@
 
 export const AFFILIATE_IDS = {
   nordvpn:    'ACTIVE',               // impact.com approved — using direct link
-  surfshark:  'YOUR_SURFSHARK_ID',    // Replace after signup
-  expressvpn: 'YOUR_EXPRESSVPN_ID',  // Replace after signup
   amazon:     'cinereview-20',        // Your existing tag
   justwatch:  '',                      // Add after impact.com approval
 }
 
 export const UTM = 'utm_source=cinereview&utm_medium=affiliate'
 
-// VPN Links — highest commission $30-100 per signup
+// Only partners with an approved affiliate account are listed
 export const VPN_OFFERS = [
   {
     id: 'nordvpn',
     name: 'NordVPN',
-    tagline_ar: 'شاهد الأفلام بدون قيود',
-    tagline_en: 'Stream Without Limits',
-    discount: '73% OFF',
-    price_ar: 'من $2.99 / شهر',
-    price_en: 'From $2.99/mo',
+    tagline_ar: 'تصفّح بخصوصية أكبر',
+    tagline_en: 'Browse with more privacy',
     color: '#4687FF',
     getUrl: () => `https://nordvpn.sjv.io/c/7544129/417838/7452`,
-  },
-  {
-    id: 'surfshark',
-    name: 'Surfshark',
-    tagline_ar: 'بث غير محدود وأمان كامل',
-    tagline_en: 'Unlimited Streaming & Privacy',
-    discount: '82% OFF',
-    price_ar: 'من $1.99 / شهر',
-    price_en: 'From $1.99/mo',
-    color: '#1FCECB',
-    getUrl: () =>
-      AFFILIATE_IDS.surfshark !== 'YOUR_SURFSHARK_ID'
-        ? `https://surfshark.com/deal?coupon=${AFFILIATE_IDS.surfshark}&${UTM}&utm_campaign=vpn`
-        : `https://surfshark.com/?${UTM}&utm_campaign=vpn`,
-  },
-  {
-    id: 'expressvpn',
-    name: 'ExpressVPN',
-    tagline_ar: 'الأسرع للبث — موثوق من الملايين',
-    tagline_en: 'Fastest for Streaming — Trusted by Millions',
-    discount: '49% OFF',
-    price_ar: 'من $6.67 / شهر',
-    price_en: 'From $6.67/mo',
-    color: '#DA3940',
-    getUrl: () =>
-      AFFILIATE_IDS.expressvpn !== 'YOUR_EXPRESSVPN_ID'
-        ? `https://www.expressvpn.com/order?offer_id=7&affiliate_id=${AFFILIATE_IDS.expressvpn}&${UTM}&utm_campaign=vpn`
-        : `https://www.expressvpn.com/?${UTM}&utm_campaign=vpn`,
   },
 ]
 

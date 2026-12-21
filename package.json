@@ -11,6 +11,8 @@
     "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
+    "@fontsource-variable/cairo": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.105.4",
     "@types/three": "^0.185.3",

@@ -1,9 +1,11 @@
+import { pick } from '@/lib/pick'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Metadata } from 'next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import ExternalScores from '@/components/ExternalScores'
 import RatingCircle from '@/components/RatingCircle'
 import { getMovies } from '@/lib/movies'
 import { GENRE_ICONS, GENRE_COLORS, LOCALES } from '@/lib/types'
@@ -12,7 +14,7 @@ import VPNBanner from '@/components/VPNBanner'
 import { SITE_URL } from '@/lib/site'
 
 const BASE = SITE_URL
-const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
+const LANGS = ['ar', 'en', 'es']
 
 interface Props { params: Promise<{ locale: string }> }
 
@@ -24,10 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   setRequestLocale(locale)
   const isAr = locale === 'ar'
-  const title = isAr ? 'أفضل الأفلام تقييماً | سينيريفيو' : 'Top Rated Movies | CineReview'
-  const description = isAr
-    ? 'قائمة أفضل الأفلام تقييماً على الإطلاق — مصنّفة حسب تقييمات نقدية معمّقة'
-    : 'The best rated movies of all time — ranked by in-depth critical scores'
+  const title = pick(locale, 'أفضل الأفلام تقييماً | سينيريفيو', 'Top Rated Movies | CineReview', 'Películas mejor valoradas | CineReview')
+  const description = pick(locale, 'قائمة الأفلام الأعلى تقييماً في موقعنا، مرتبة من الأعلى إلى الأقل', 'The highest-rated films on our site, sorted by score', 'Las películas mejor valoradas de nuestra web, ordenadas por nota')
   return {
     title,
     description,
@@ -81,32 +81,26 @@ export default async function TopRatedPage({ params }: Props) {
     mainEntity: [
       {
         '@type': 'Question',
-        name: isRTL ? 'ما هو أعلى فيلم تقييماً على سينيريفيو؟' : 'What is the highest-rated movie on CineReview?',
+        name: pick(locale, 'ما هو أعلى فيلم تقييماً على سينيريفيو؟', 'What is the highest-rated movie on CineReview?', '¿Cuál es la película mejor valorada en CineReview?'),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: isRTL
-            ? `أعلى فيلم تقييماً هو "${top3[0]?.title_ar || top3[0]?.title}" بتقييم ${top3[0]?.rating_overall}/10`
-            : `The highest-rated movie is "${top3[0]?.title}" with a rating of ${top3[0]?.rating_overall}/10`,
+          text: pick(locale, `أعلى فيلم تقييماً هو "${top3[0]?.title_ar || top3[0]?.title}" بتقييم ${top3[0]?.rating_overall}/10`, `The highest-rated movie is "${top3[0]?.title}" with a rating of ${top3[0]?.rating_overall}/10`, `La película mejor valorada es "${top3[0]?.title}" con una nota de ${top3[0]?.rating_overall}/10`),
         },
       },
       {
         '@type': 'Question',
-        name: isRTL ? 'كم عدد الأفلام المصنّفة على سينيريفيو؟' : 'How many movies are ranked on CineReview?',
+        name: pick(locale, 'كم عدد الأفلام المصنّفة على سينيريفيو؟', 'How many movies are ranked on CineReview?', '¿Cuántas películas hay en la lista?'),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: isRTL
-            ? `يضم سينيريفيو ${movies.length}+ فيلم مصنّف ومراجع بمعايير نقدية دقيقة.`
-            : `CineReview features ${movies.length}+ ranked and reviewed movies with detailed critical analysis.`,
+          text: pick(locale, `يضم سينيريفيو ${movies.length} فيلماً مرتباً حسب التقييم.`, `CineReview features ${movies.length} films sorted by score.`, `Hay ${movies.length} películas ordenadas por nota.`),
         },
       },
       {
         '@type': 'Question',
-        name: isRTL ? 'كيف يتم تصنيف الأفلام على سينيريفيو؟' : 'How are movies ranked on CineReview?',
+        name: pick(locale, 'كيف يتم تصنيف الأفلام على سينيريفيو؟', 'How are movies ranked on CineReview?', '¿Cómo se ordenan las películas?'),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: isRTL
-            ? 'يعتمد التصنيف على تقييم شامل يشمل: الإخراج، التمثيل، السيناريو، التصوير، الموسيقى، والتأثير السينمائي العام.'
-            : 'Rankings are based on a comprehensive score covering direction, acting, screenplay, cinematography, music, and overall cinematic impact.',
+          text: pick(locale, 'أغلب الدرجات هي تقييم الجمهور في TMDB، أما الأفلام التي راجعناها فتحمل تقييم المحرر.', 'Most scores are the TMDB audience rating. Films we reviewed ourselves use the rating of our editors.', 'La mayoría de las notas son la valoración del público en TMDB. Las películas que hemos reseñado llevan la nota de la redacción.'),
         },
       },
     ],
@@ -132,7 +126,7 @@ export default async function TopRatedPage({ params }: Props) {
             <p className="text-gray-400 text-lg max-w-2xl">{t('subtitle')}</p>
             <div className="flex items-center gap-2 mt-4">
               <span className="text-2xl font-black text-amber-400">{movies.length}</span>
-              <span className="text-gray-500 text-sm">{isRTL ? 'فيلم مُصنَّف' : 'ranked films'}</span>
+              <span className="text-gray-500 text-sm">{pick(locale, 'فيلم مُصنَّف', 'ranked films', 'películas en la lista')}</span>
             </div>
           </div>
         </section>
@@ -199,12 +193,8 @@ export default async function TopRatedPage({ params }: Props) {
                     </div>
                     <p className="text-gray-500 text-xs">{isRTL ? movie.director_ar : movie.director} · {movie.year}</p>
                     <div className="flex items-center gap-3 mt-0.5 text-xs text-gray-600">
-                      <span className="flex items-center gap-1">
-                        <svg width="9" height="9" fill="#f59e0b" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                        {movie.imdb_rating}
-                      </span>
-                      <span>🍅 {movie.rotten_tomatoes}%</span>
-                      {movie.awards && (
+                      <ExternalScores movie={movie} />
+                      {isRTL && movie.awards && (
                         <span className="hidden md:inline text-amber-700 truncate">
                           {movie.awards.split('،')[0].split(',')[0]}
                         </span>

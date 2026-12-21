@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/site'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAllBlogPosts, getPostData } from '@/lib/blog'
 
@@ -6,7 +7,7 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const locale = searchParams.get('locale') || 'en'
-  const baseUrl = 'https://cinereview-ar.vercel.app'
+  const baseUrl = SITE_URL
 
   const posts = (await getAllBlogPosts()).slice(0, 50)
   const isAr = locale === 'ar'

@@ -1,5 +1,6 @@
 'use client'
 
+import { pick } from '@/lib/pick'
 import { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -64,7 +65,7 @@ export default function SearchBar({ locale }: { locale: string }) {
       <div className="search-glow flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-800 border border-gray-700 w-52 focus-within:border-amber-500/50 transition-colors">
         <button
           onClick={goToSearch}
-          aria-label={isRTL ? 'بحث' : 'Search'}
+          aria-label={pick(locale, 'بحث', 'Search', 'Buscar')}
           className="text-gray-500 hover:text-amber-400 transition-colors flex-shrink-0 flex items-center justify-center"
           style={{ minHeight: 'unset' }}
         >
@@ -93,7 +94,7 @@ export default function SearchBar({ locale }: { locale: string }) {
         {query && (
           <button
             onClick={() => { setQuery(''); setOpen(false) }}
-            aria-label={isRTL ? 'مسح البحث' : 'Clear search'}
+            aria-label={pick(locale, 'مسح البحث', 'Clear search', 'Borrar búsqueda')}
             className="text-gray-600 hover:text-gray-300 transition-colors flex-shrink-0"
             style={{ minHeight: 'unset' }}
           >
@@ -105,7 +106,7 @@ export default function SearchBar({ locale }: { locale: string }) {
       </div>
 
       {open && results.length > 0 && (
-        <div id="search-results" role="listbox" aria-label={isRTL ? 'نتائج البحث' : 'Search results'}
+        <div id="search-results" role="listbox" aria-label={pick(locale, 'نتائج البحث', 'Search results', 'Resultados')}
           className={`absolute top-full mt-2 ${isRTL ? 'right-0' : 'left-0'} w-80 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl z-50 overflow-hidden`}>
           {results.map((m) => (
             <Link
@@ -127,7 +128,7 @@ export default function SearchBar({ locale }: { locale: string }) {
           {/* View all results */}
           <button onClick={goToSearch}
             className="w-full px-4 py-2.5 text-center text-amber-400 text-xs font-bold hover:bg-gray-800 transition-colors border-t border-gray-800">
-            {isRTL ? `عرض كل النتائج لـ "${query}"` : `See all results for "${query}"`} →
+            {pick(locale, `عرض كل النتائج لـ "${query}"`, `See all results for "${query}"`, `Ver todos los resultados de "${query}"`)} →
           </button>
         </div>
       )}

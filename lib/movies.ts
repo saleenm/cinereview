@@ -6,7 +6,8 @@
 //
 // Do not import this file from client components: use lib/movie-utils.ts.
 import type { Movie } from './types'
-import { queryMovies, slugifyName, type MovieQuery } from './movie-utils'
+import { queryMovies, slugifyName, hasLocalText, type MovieQuery } from './movie-utils'
+import { personName } from './people-ar'
 
 export { getMovieDescription } from './movie-utils'
 export type { MovieQuery } from './movie-utils'
@@ -18,6 +19,28 @@ const DB_URL = (
 const DB_ANON_KEY =
   process.env.NEXT_PUBLIC_MOVIES_DB_ANON_KEY ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15aHNodHp3ZGN0eWFybWprY3d5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0NDU1NzQsImV4cCI6MjEwMzAyMTU3NH0.FU8_7sEyDe-nMC_7ai86TIXE-2V1bX-MDkN_K28RkeY'
+
+// Imported films were stored with values calculated from the TMDB score (a
+// Rotten Tomatoes figure, five sub-ratings and stock pros/cons). Only the TMDB
+// audience score is real, so everything derived from it is dropped here.
+function normalize(raw: Movie): Movie {
+  const { reviews_count: _unused, ...movie } = raw as Movie & { reviews_count?: number }
+  if (movie.director_ar === movie.director || !movie.director_ar) movie.director_ar = personName(movie.director, 'ar')
+  // Credited under his current name, so all his films share one page
+  movie.cast = (movie.cast || []).map((name) => (name === 'Ellen Page' ? 'Elliot Page' : name))
+  const reviewed = movie.rotten_tomatoes != null && Math.abs(movie.rotten_tomatoes - movie.imdb_rating * 10) > 0.6
+  if (reviewed) return movie
+  return {
+    ...movie,
+    audience_score: true,
+    rating_overall: movie.imdb_rating,
+    rotten_tomatoes: undefined,
+    pros_ar: [],
+    cons_ar: [],
+    pros_en: [],
+    cons_en: [],
+  }
+}
 
 export const MOVIES_REVALIDATE = 3600
 const PAGE_SIZE = 1000
@@ -34,7 +57,8 @@ async function rest<T>(
     try {
       const res = await fetch(`${DB_URL}/rest/v1${path}`, {
         headers: { apikey: DB_ANON_KEY, Authorization: `Bearer ${DB_ANON_KEY}`, ...init?.headers },
-        next: { revalidate: MOVIES_REVALIDATE, tags: ['movies'] },
+        // Pages are rebuilt daily, so prerendered pages never go stale in between.
+        cache: 'force-cache',
       })
       if (res.ok) return (await res.json()) as T
       lastError = new Error(`Movies DB request failed (${res.status}): ${path}`)
@@ -57,7 +81,7 @@ async function loadCatalog(): Promise<Movie[]> {
     const rows = await rest<{ card: Movie }[]>(
       `/movies?select=card&status=eq.published&order=position.asc&limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`
     )
-    for (const r of rows) movies.push(r.card)
+    for (const r of rows) movies.push(normalize(r.card))
     if (rows.length < PAGE_SIZE) break
   }
   return movies
@@ -99,7 +123,7 @@ async function loadFullData(): Promise<Map<string, Movie>> {
     const rows = await rest<{ data: Movie }[]>(
       `/movies?select=data&status=eq.published&order=position.asc&limit=${FULL_PAGE_SIZE}&offset=${page * FULL_PAGE_SIZE}`
     )
-    for (const r of rows) bySlug.set(r.data.slug, r.data)
+    for (const r of rows) bySlug.set(r.data.slug, normalize(r.data))
     if (rows.length < FULL_PAGE_SIZE) break
   }
   return bySlug
@@ -116,7 +140,14 @@ export async function getMovieBySlug(slug: string): Promise<Movie | undefined> {
   const rows = await rest<{ data: Movie }[]>(
     `/movies?select=data&slug=eq.${encodeURIComponent(slug)}&status=eq.published&limit=1`
   )
-  return rows[0]?.data
+  return rows[0] ? normalize(rows[0].data) : undefined
+}
+
+/** Films whose story is available in `locale`; only these are offered to search engines. */
+export async function getIndexableSlugs(locale: string): Promise<string[]> {
+  if (!IS_BUILD) return getAllSlugs()
+  fullDataPromise ??= loadFullData()
+  return [...(await fullDataPromise).values()].filter((m) => hasLocalText(m, locale)).map((m) => m.slug)
 }
 
 export async function getMoviesBySlugs(slugs: string[]): Promise<Movie[]> {
@@ -125,7 +156,7 @@ export async function getMoviesBySlugs(slugs: string[]): Promise<Movie[]> {
   const rows = await rest<{ data: Movie }[]>(
     `/movies?select=data&slug=in.(${encodeURIComponent(list)})&status=eq.published`
   )
-  const bySlug = new Map(rows.map((r) => [r.data.slug, r.data]))
+  const bySlug = new Map(rows.map((r) => [r.data.slug, normalize(r.data)]))
   return slugs.map((s) => bySlug.get(s)).filter((m): m is Movie => Boolean(m))
 }
 
@@ -179,6 +210,10 @@ export async function getMoviesByYear(year: number): Promise<Movie[]> {
 export async function getAvailableYears(): Promise<number[]> {
   return [...new Set((await getCatalog()).map((m) => m.year))].sort((a, b) => b - a)
 }
+
+/** Pages with fewer films stay reachable but are not offered to search engines. */
+export const MIN_ACTOR_FILMS = 4
+export const MIN_DIRECTOR_FILMS = 2
 
 export interface Actor {
   slug: string

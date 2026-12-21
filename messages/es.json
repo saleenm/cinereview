@@ -1,8 +1,8 @@
 {
   "site": {
     "name": "CineReview",
-    "tagline": "Las Críticas de Cine Más Profundas",
-    "description": "Críticas profesionales de películas en 8 idiomas"
+    "tagline": "Tu guía de películas",
+    "description": "Guía de películas: sinopsis, reparto, nota y dónde verlas"
   },
   "nav": {
     "home": "Inicio",
@@ -25,7 +25,7 @@
   },
   "home": {
     "heroTitle": "Descubre el Mundo del Cine",
-    "heroSubtitle": "Críticas investigativas profundas de las mejores películas de todos los tiempos",
+    "heroSubtitle": "Sinopsis, reparto, nota y dónde verla",
     "heroCta": "Ver Películas",
     "featuredTitle": "Destacadas",
     "latestTitle": "Últimas Críticas",
@@ -47,11 +47,11 @@
     "viewAllFilms": "Ver todas las películas",
     "filmOfDay": "Película del Día",
     "readFullReview": "Leer la Crítica Completa",
-    "badge": "Reseñas Profesionales Investigativas",
+    "badge": "Guía de películas",
     "directedBy": "Dirigido por",
     "quickInfo": "Info Rápida",
-    "reviewMethodTitle": "Nuestra Metodología Profesional",
-    "reviewMethodText": "Cada nota se basa en 5 criterios: Historia, Actuación, Dirección, Fotografía y Música — comparada con IMDb y Rotten Tomatoes"
+    "reviewMethodTitle": "¿De dónde salen las notas?",
+    "reviewMethodText": "La mayoría son la valoración del público en TMDB; las películas que hemos reseñado llevan la nota de la redacción."
   },
   "movie": {
     "ourRating": "Nuestra Nota",
@@ -114,7 +114,11 @@
       "best": "Lo mejor: {pros}."
     },
     "addToList": "Añadir a mi lista",
-    "inMyList": "✓ En mi lista"
+    "inMyList": "✓ En mi lista",
+    "audienceRating": "Valoración del público en TMDB",
+    "plot": "La historia",
+    "faq": "Preguntas rápidas",
+    "guideEyebrow": "Guía de la película"
   },
   "genres": {
     "all": "Todos",
@@ -134,12 +138,12 @@
   },
   "topRated": {
     "title": "Mejor Valoradas",
-    "subtitle": "Las mejores películas de todos los tiempos",
+    "subtitle": "Las películas mejor valoradas, ordenadas por nota",
     "rank": "Puesto"
   },
   "footer": {
     "rights": "Todos los derechos reservados",
-    "disclaimer": "Las calificaciones se basan en análisis profesional profundo"
+    "disclaimer": "Los datos y las notas del público proceden de TMDB. Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB."
   },
   "blog": {
     "title": "Blog de Cine",

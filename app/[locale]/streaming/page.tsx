@@ -1,12 +1,13 @@
+import { pick } from '@/lib/pick'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import VPNBanner from '@/components/VPNBanner'
 import AdUnit from '@/components/AdUnit'
-import { STREAMING_PLATFORMS, VPN_OFFERS } from '@/lib/affiliates'
+import { STREAMING_PLATFORMS, } from '@/lib/affiliates'
 import { LOCALES } from '@/lib/types'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { SITE_URL } from '@/lib/site'
+import { SITE_URL, localizedAlternates } from '@/lib/site'
 import { setRequestLocale } from 'next-intl/server'
 
 interface Props { params: Promise<{ locale: string }> }
@@ -18,55 +19,45 @@ export function generateStaticParams() {
 const META: Record<string, { title: string; description: string }> = {
   ar: { title: 'شاهد الأفلام — المنصات والخدمات', description: 'دليل شامل لمنصات مشاهدة الأفلام — Netflix وAmazon Prime وشاهد وأكثر' },
   en: { title: 'Watch Movies — Streaming Platforms', description: 'Complete guide to movie streaming platforms — Netflix, Amazon Prime, Shahid and more' },
-  fr: { title: 'Regarder — Plateformes de streaming', description: 'Guide complet des plateformes de streaming' },
   es: { title: 'Ver películas — Plataformas de streaming', description: 'Guía completa de plataformas de streaming' },
-  tr: { title: 'Film İzle — Yayın Platformları', description: 'Yayın platformlarına kapsamlı rehber' },
-  de: { title: 'Filme schauen — Streaming-Plattformen', description: 'Vollständiger Leitfaden zu Streaming-Plattformen' },
-  ja: { title: '映画を見る — ストリーミングプラットフォーム', description: 'ストリーミングプラットフォームの完全ガイド' },
-  pt: { title: 'Assistir — Plataformas de streaming', description: 'Guia completo para plataformas de streaming' },
 }
 
 const UI: Record<string, Record<string, string>> = {
   ar: {
-    hero: '📺 شاهد الأفلام من أي مكان',
+    hero: '📺 أين تشاهد الأفلام',
     heroSub: 'دليلك الكامل لمنصات البث — اختر المنصة المناسبة لك',
     platforms: 'منصات البث',
     platformsSub: 'اضغط على أي منصة للبحث فيها',
-    vpnSection: '🔒 هل تواجه محتوى محجوب؟',
-    vpnSub: 'VPN يفتح كل المنصات من أي مكان في العالم',
+    vpnSection: '🔒 تشاهد وأنت مسافر؟',
+    vpnSub: 'نصيحة سريعة لحماية اتصالك',
     free: 'مجاني جزئياً',
     paid: 'مدفوع',
     arabic: 'عربي',
     back: '← العودة للرئيسية',
   },
   en: {
-    hero: '📺 Watch Movies From Anywhere',
+    hero: '📺 Where to Watch Movies',
     heroSub: 'Your complete guide to streaming platforms — find the right one for you',
     platforms: 'Streaming Platforms',
     platformsSub: 'Click any platform to search for films',
-    vpnSection: '🔒 Facing Geo-blocked Content?',
-    vpnSub: 'A VPN unlocks all platforms from anywhere in the world',
+    vpnSection: '🔒 Watching while you travel?',
+    vpnSub: 'A quick way to protect your connection',
     free: 'Partially Free',
     paid: 'Paid',
     arabic: 'Arabic',
     back: '← Back to Home',
   },
-  fr: { hero: '📺 Regarder de partout', heroSub: 'Guide complet des plateformes', platforms: 'Plateformes de streaming', platformsSub: 'Cliquez pour rechercher', vpnSection: '🔒 Contenu bloqué ?', vpnSub: 'Un VPN débloque tout', free: 'Partiellement gratuit', paid: 'Payant', arabic: 'Arabe', back: '← Retour' },
-  es: { hero: '📺 Ver desde cualquier lugar', heroSub: 'Guía completa de plataformas', platforms: 'Plataformas de streaming', platformsSub: 'Haz clic para buscar', vpnSection: '🔒 ¿Contenido bloqueado?', vpnSub: 'VPN desbloquea todo', free: 'Parcialmente gratis', paid: 'De pago', arabic: 'Árabe', back: '← Volver' },
-  tr: { hero: '📺 Her Yerden İzle', heroSub: 'Yayın platformlarına rehber', platforms: 'Yayın Platformları', platformsSub: 'Arama için tıklayın', vpnSection: '🔒 İçerik Engellendi mi?', vpnSub: 'VPN her şeyi açar', free: 'Kısmen ücretsiz', paid: 'Ücretli', arabic: 'Arapça', back: '← Geri' },
-  de: { hero: '📺 Von überall schauen', heroSub: 'Vollständiger Plattform-Leitfaden', platforms: 'Streaming-Plattformen', platformsSub: 'Klicken zum Suchen', vpnSection: '🔒 Geo-blockierte Inhalte?', vpnSub: 'VPN entsperrt alles', free: 'Teilweise kostenlos', paid: 'Kostenpflichtig', arabic: 'Arabisch', back: '← Zurück' },
-  ja: { hero: '📺 どこからでも視聴', heroSub: 'ストリーミングプラットフォームガイド', platforms: 'ストリーミングサービス', platformsSub: '検索するにはクリック', vpnSection: '🔒 地域制限コンテンツ？', vpnSub: 'VPNで全てを解除', free: '部分的無料', paid: '有料', arabic: 'アラビア語', back: '← 戻る' },
-  pt: { hero: '📺 Assista de qualquer lugar', heroSub: 'Guia completo de plataformas', platforms: 'Plataformas de streaming', platformsSub: 'Clique para pesquisar', vpnSection: '🔒 Conteúdo bloqueado?', vpnSub: 'VPN desbloqueia tudo', free: 'Parcialmente grátis', paid: 'Pago', arabic: 'Árabe', back: '← Voltar' },
+  es: { hero: '📺 Dónde ver películas', heroSub: 'Guía completa de plataformas', platforms: 'Plataformas de streaming', platformsSub: 'Haz clic para buscar', vpnSection: '🔒 ¿Ves películas de viaje?', vpnSub: 'Una forma rápida de proteger tu conexión', free: 'Parcialmente gratis', paid: 'De pago', arabic: 'Árabe', back: '← Volver' },
 }
 
 const PLATFORM_EXTRAS: Record<string, { badge?: string; type: string; highlight?: boolean }> = {
-  justwatch: { type: 'free', badge: '🔍 أداة بحث', highlight: false },
+  justwatch: { type: 'free', badge: '🔍', highlight: false },
   netflix:   { type: 'paid', highlight: true },
   prime:     { type: 'paid', highlight: true },
-  shahid:    { type: 'paid', badge: '🌟 عربي', highlight: true },
+  shahid:    { type: 'paid', badge: '🌟 عربي | Arabic', highlight: true },
   apple:     { type: 'paid' },
   disney:    { type: 'paid' },
-  mubi:      { type: 'paid', badge: '🎬 فن' },
+  mubi:      { type: 'paid', badge: '🎬' },
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -76,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: m.title,
     description: m.description,
-    alternates: { canonical: `${SITE_URL}/${locale}/streaming` },
+    alternates: localizedAlternates(locale, '/streaming'),
   }
 }
 
@@ -170,42 +161,6 @@ export default async function StreamingPage({ params }: Props) {
             <p className="text-gray-400">{ui.vpnSub}</p>
           </div>
           <VPNBanner locale={locale} variant="banner" />
-
-          {/* VPN comparison cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
-            {VPN_OFFERS.map((v) => (
-              <a
-                key={v.id}
-                href={v.getUrl()}
-                target="_blank"
-                rel="sponsored nofollow noopener noreferrer"
-                className="group block rounded-2xl border p-6 transition-all hover:scale-[1.02]"
-                style={{ borderColor: `${v.color}30`, background: `${v.color}08` }}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-black text-white text-xl">{v.name}</h3>
-                  <span className="font-black text-2xl" style={{ color: v.color }}>{v.discount}</span>
-                </div>
-                <p className="text-gray-400 text-sm mb-4">
-                  {locale === 'ar' ? v.tagline_ar : v.tagline_en}
-                </p>
-                <div className="flex items-center justify-between">
-                  <span className="font-bold" style={{ color: v.color }}>
-                    {locale === 'ar' ? v.price_ar : v.price_en}
-                  </span>
-                  <span className="text-sm font-bold text-white px-4 py-2 rounded-xl transition-all group-hover:scale-105"
-                    style={{ background: v.color }}>
-                    {isRTL ? 'احصل عليه' : 'Get it'} →
-                  </span>
-                </div>
-              </a>
-            ))}
-          </div>
-          <p className="text-gray-600 text-xs text-center mt-4">
-            {isRTL
-              ? '* روابط شراكة — نحصل على عمولة بدون تكلفة إضافية عليك'
-              : '* Affiliate links — we earn a commission at no extra cost to you'}
-          </p>
         </section>
 
       </main>

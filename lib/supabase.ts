@@ -3,12 +3,20 @@ import { createClient as _createClient } from '@supabase/supabase-js'
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 
-// Named factory for client components
+const isServer = typeof window === 'undefined'
+
+// One shared client for client components. A new client per render kept a
+// session timer alive for every page and exhausted memory during the build.
+let browserClient: ReturnType<typeof _createClient> | null = null
 export function createClient() {
-  return _createClient(supabaseUrl, supabaseAnonKey)
+  browserClient ??= _createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { autoRefreshToken: !isServer, persistSession: !isServer },
+  })
+  return browserClient
 }
 
 export const supabase = _createClient(supabaseUrl, supabaseAnonKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
   global: {
     fetch: (url: RequestInfo | URL, options?: RequestInit) =>
       fetch(url, { ...options, cache: 'no-store' }),

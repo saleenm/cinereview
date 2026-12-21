@@ -16,15 +16,15 @@ interface Movie {
 }
 
 const LABELS: Record<string, Record<string, string>> = {
-  title:       { ar: 'البحث في الأفلام', en: 'Search Films', fr: 'Rechercher', es: 'Buscar', tr: 'Ara', de: 'Suche', ja: '検索', pt: 'Buscar' },
-  placeholder: { ar: 'اسم الفيلم، المخرج، الممثل...', en: 'Film title, director, actor...', fr: 'Titre, réalisateur...', es: 'Título, director...', tr: 'Film adı, yönetmen...', de: 'Film, Regisseur...', ja: '映画名、監督...', pt: 'Título, diretor...' },
-  filters:     { ar: 'تصفية', en: 'Filters', fr: 'Filtres', es: 'Filtros', tr: 'Filtreler', de: 'Filter', ja: 'フィルター', pt: 'Filtros' },
-  allGenres:   { ar: 'كل الأنواع', en: 'All Genres', fr: 'Tous genres', es: 'Todos géneros', tr: 'Tüm türler', de: 'Alle Genres', ja: 'すべて', pt: 'Todos gêneros' },
-  sortBy:      { ar: 'الترتيب حسب', en: 'Sort by', fr: 'Trier par', es: 'Ordenar por', tr: 'Sırala', de: 'Sortieren', ja: '並び順', pt: 'Ordenar por' },
-  rating:      { ar: 'التقييم', en: 'Rating', fr: 'Note', es: 'Calificación', tr: 'Puan', de: 'Bewertung', ja: '評価', pt: 'Avaliação' },
-  year:        { ar: 'السنة', en: 'Year', fr: 'Année', es: 'Año', tr: 'Yıl', de: 'Jahr', ja: '年', pt: 'Ano' },
-  results:     { ar: 'نتيجة', en: 'results', fr: 'résultats', es: 'resultados', tr: 'sonuç', de: 'Ergebnisse', ja: '件', pt: 'resultados' },
-  noResults:   { ar: 'لا توجد نتائج', en: 'No results found', fr: 'Aucun résultat', es: 'Sin resultados', tr: 'Sonuç bulunamadı', de: 'Keine Ergebnisse', ja: '結果なし', pt: 'Sem resultados' },
+  title:       { ar: 'البحث في الأفلام', en: 'Search Films', es: 'Buscar' },
+  placeholder: { ar: 'اسم الفيلم، المخرج، الممثل...', en: 'Film title, director, actor...', es: 'Título, director...' },
+  filters:     { ar: 'تصفية', en: 'Filters', es: 'Filtros' },
+  allGenres:   { ar: 'كل الأنواع', en: 'All Genres', es: 'Todos géneros' },
+  sortBy:      { ar: 'الترتيب حسب', en: 'Sort by', es: 'Ordenar por' },
+  rating:      { ar: 'التقييم', en: 'Rating', es: 'Calificación' },
+  year:        { ar: 'السنة', en: 'Year', es: 'Año' },
+  results:     { ar: 'نتيجة', en: 'results', es: 'resultados' },
+  noResults:   { ar: 'لا توجد نتائج', en: 'No results found', es: 'Sin resultados' },
 }
 
 const GENRE_ICONS: Record<string, string> = {

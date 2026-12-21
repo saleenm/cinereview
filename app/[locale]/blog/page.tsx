@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Link from 'next/link'
 import Header from '@/components/Header'
@@ -17,7 +18,7 @@ export async function generateStaticParams() {
 }
 
 const BASE = SITE_URL
-const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
+const LANGS = ['ar', 'en', 'es']
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 function formatDate(dateStr: string, locale: string) {
-  return new Date(dateStr).toLocaleDateString(locale === 'ar' ? 'ar-SA' : locale, {
+  return new Date(dateStr).toLocaleDateString(locale === 'ar' ? 'ar-SA-u-ca-gregory' : locale, {
     day: 'numeric', month: 'long', year: 'numeric',
   })
 }
@@ -64,32 +65,26 @@ export default async function BlogPage({ params }: Props) {
     mainEntity: [
       {
         '@type': 'Question',
-        name: isRTL ? 'ما هي مواضيع مدونة سينيريفيو؟' : 'What topics does CineReview blog cover?',
+        name: pick(locale, 'ما هي مواضيع مدونة سينيريفيو؟', 'What topics does CineReview blog cover?', '¿De qué trata el blog?'),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: isRTL
-            ? 'تغطي مدونة سينيريفيو: تحليل الأفلام، مراجعات نقدية، قوائم أفضل الأفلام، تاريخ السينما، المخرجين والممثلين.'
-            : 'CineReview blog covers: film analysis, critical reviews, best movie lists, cinema history, directors and actors.',
+          text: pick(locale, 'تغطي مدونة سينيريفيو: تحليل الأفلام، مراجعات نقدية، قوائم أفضل الأفلام، تاريخ السينما، المخرجين والممثلين.', 'CineReview blog covers: film analysis, critical reviews, best movie lists, cinema history, directors and actors.', 'Análisis de películas, reseñas, listas, historia del cine, directores y actores.'),
         },
       },
       {
         '@type': 'Question',
-        name: isRTL ? 'كم عدد مقالات سينيريفيو؟' : 'How many articles does CineReview publish?',
+        name: pick(locale, 'كم عدد مقالات سينيريفيو؟', 'How many articles does CineReview publish?', '¿Cuántos artículos hay?'),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: isRTL
-            ? `يضم سينيريفيو ${allPosts.length}+ مقال سينمائي متعمق يُضاف إليها بشكل منتظم.`
-            : `CineReview features ${allPosts.length}+ in-depth cinema articles with regular new additions.`,
+          text: pick(locale, `يضم سينيريفيو ${allPosts.length} مقالاً سينمائياً.`, `CineReview features ${allPosts.length} film articles.`, `Hay ${allPosts.length} artículos de cine.`),
         },
       },
       {
         '@type': 'Question',
-        name: isRTL ? 'هل مدونة سينيريفيو مجانية؟' : 'Is CineReview blog free?',
+        name: pick(locale, 'هل مدونة سينيريفيو مجانية؟', 'Is CineReview blog free?', '¿El blog es gratuito?'),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: isRTL
-            ? 'نعم، جميع مقالات سينيريفيو مجانية تماماً وبدون اشتراك.'
-            : 'Yes, all CineReview articles are completely free with no subscription required.',
+          text: pick(locale, 'نعم، جميع مقالات سينيريفيو مجانية تماماً وبدون اشتراك.', 'Yes, all CineReview articles are completely free with no subscription required.', 'Sí, todos los artículos son gratuitos y sin suscripción.'),
         },
       },
     ],
@@ -235,7 +230,7 @@ export default async function BlogPage({ params }: Props) {
               <div className="bg-gray-900/80 border border-gray-800/60 rounded-2xl p-5">
                 <h3 className="text-[11px] font-black text-gray-500 uppercase tracking-widest mb-4 flex items-center gap-2">
                   <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-                  {isRTL ? 'كل المقالات' : 'All Posts'}
+                  {pick(locale, 'كل المقالات', 'All Posts', 'Todos los artículos')}
                 </h3>
                 <div className="space-y-3 max-h-80 overflow-y-auto">
                   {allPosts.map((post) => {

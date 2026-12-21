@@ -1,3 +1,5 @@
+import { SITE_URL } from '@/lib/site'
+import { pick } from '@/lib/pick'
 import Link from 'next/link'
 import Image from 'next/image'
 import { getAllBlogPosts, getPostData } from '@/lib/blog'
@@ -14,8 +16,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   setRequestLocale(locale)
   const isAr = locale === 'ar'
   return {
-    title: isAr ? 'بودكاست CineReview | تحليلات سينمائية' : 'CineReview Podcast | Cinema Deep Dives',
-    description: isAr ? 'استمع لأعمق تحليلات الأفلام — مجاناً على أي تطبيق بودكاست' : 'Listen to deep film analysis — free on any podcast app',
+    title: pick(locale, 'بودكاست CineReview | تحليلات سينمائية', 'CineReview Podcast | Cinema Deep Dives', 'Podcast de CineReview'),
+    description: pick(locale, 'استمع لأعمق تحليلات الأفلام — مجاناً على أي تطبيق بودكاست', 'Listen to deep film analysis — free on any podcast app', 'Análisis de películas gratis en tu app de podcasts'),
     alternates: localizedAlternates(locale, '/podcast'),
   }
 }
@@ -25,7 +27,7 @@ export default async function PodcastPage({ params }: Props) {
   setRequestLocale(locale)
   const isAr = locale === 'ar'
   const posts = (await getAllBlogPosts()).slice(0, 20)
-  const rssUrl = `https://cinereview-ar.vercel.app/api/podcast?locale=${locale}`
+  const rssUrl = `${SITE_URL}/api/podcast?locale=${locale}`
 
   const APPS = [
     { name: 'Apple Podcasts', icon: '🎵', url: `https://podcasts.apple.com/us/app/apple-podcasts/id525463029` },
@@ -42,12 +44,10 @@ export default async function PodcastPage({ params }: Props) {
         <div className="text-center mb-10">
           <div className="text-6xl mb-4">🎙️</div>
           <h1 className="text-3xl font-black text-white mb-3">
-            {isAr ? 'بودكاست CineReview' : 'CineReview Podcast'}
+            {pick(locale, 'بودكاست CineReview', 'CineReview Podcast', 'Podcast de CineReview')}
           </h1>
           <p className="text-gray-400 mb-6">
-            {isAr
-              ? 'تحليلات عميقة لأعظم الأفلام في تاريخ السينما — أضف الخلاصة إلى تطبيق البودكاست المفضل لديك'
-              : 'Deep dives into the greatest films ever made — add the feed to your favourite podcast app'}
+            {pick(locale, 'تحليلات عميقة لأعظم الأفلام في تاريخ السينما — أضف الخلاصة إلى تطبيق البودكاست المفضل لديك', 'Deep dives into the greatest films ever made — add the feed to your favourite podcast app', 'Análisis de grandes películas: añade el feed a tu app de podcasts')}
           </p>
 
           {/* RSS Feed */}
@@ -57,7 +57,7 @@ export default async function PodcastPage({ params }: Props) {
               <span className="text-gray-300 text-sm flex-1 truncate font-mono text-xs">{rssUrl}</span>
               <a href={rssUrl} target="_blank" rel="noopener noreferrer"
                 className="px-3 py-1.5 bg-amber-500 text-gray-950 font-bold text-xs rounded-lg hover:bg-amber-400 transition-colors flex-shrink-0">
-                {isAr ? 'فتح' : 'Open'}
+                {pick(locale, 'فتح', 'Open', 'Abrir')}
               </a>
             </div>
           </div>
@@ -76,7 +76,7 @@ export default async function PodcastPage({ params }: Props) {
 
         {/* Episodes (blog posts) */}
         <h2 className="text-xl font-black text-white mb-5">
-          {isAr ? 'الحلقات الأخيرة' : 'Latest Episodes'}
+          {pick(locale, 'الحلقات الأخيرة', 'Latest Episodes', 'Últimos episodios')}
         </h2>
         <div className="space-y-4">
           {posts.map((p, i) => {

@@ -1,10 +1,11 @@
 'use client'
 
+import { pick } from '@/lib/pick'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { LOCALE_NAMES } from '@/lib/types'
+import { LOCALES, LOCALE_NAMES } from '@/lib/types'
 import SearchBar from './SearchBar'
 import UserMenu from './UserMenu'
 
@@ -79,7 +80,7 @@ export default function Header({ locale }: Props) {
         </Link>
 
         {/* ── Desktop Primary Nav ── */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label={isRTL ? 'التنقل الرئيسي' : 'Main navigation'}>
+        <nav className="hidden lg:flex items-center gap-1" aria-label={pick(locale, 'التنقل الرئيسي', 'Main navigation', 'Navegación principal')}>
           {primaryNav.map((l) => (
             <Link key={l.href} href={l.href}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
@@ -102,7 +103,7 @@ export default function Header({ locale }: Props) {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/80 transition-all"
             >
               <span className="opacity-70"><IconGrid /></span>
-              {isRTL ? 'استكشف' : 'Explore'}
+              {pick(locale, 'استكشف', 'Explore', 'Explorar')}
               <span className={`opacity-60 transition-transform duration-200 ${exploreOpen ? 'rotate-180' : ''}`}>
                 <IconChevron />
               </span>
@@ -131,7 +132,7 @@ export default function Header({ locale }: Props) {
               onBlur={() => setTimeout(() => setLangOpen(false), 150)}
               aria-expanded={langOpen}
               aria-haspopup="listbox"
-              aria-label={isRTL ? 'تغيير اللغة' : 'Change language'}
+              aria-label={pick(locale, 'تغيير اللغة', 'Change language', 'Cambiar idioma')}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800/80 hover:bg-gray-700 text-sm text-gray-300 transition-all border border-gray-700/60"
             >
               <IconGlobe />
@@ -142,7 +143,7 @@ export default function Header({ locale }: Props) {
             </button>
             {langOpen && (
               <div className={`absolute top-full mt-2 ${isRTL ? 'left-0' : 'right-0'} glass-card border border-gray-700/60 rounded-xl overflow-hidden shadow-2xl z-50 min-w-40`}>
-                {Object.entries(LOCALE_NAMES).map(([code, name]) => (
+                {LOCALES.map((code) => [code, LOCALE_NAMES[code]] as const).map(([code, name]) => (
                   <button key={code} onClick={() => switchLocale(code)}
                     className={`w-full px-4 py-2.5 text-sm text-start transition-colors flex items-center justify-between
                       ${code === locale ? 'text-amber-400 bg-amber-500/10' : 'text-gray-300 hover:bg-gray-700/60 hover:text-white'}`}>
@@ -160,7 +161,7 @@ export default function Header({ locale }: Props) {
           <button onClick={() => setMenuOpen(!menuOpen)}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            aria-label={menuOpen ? (isRTL ? 'إغلاق القائمة' : 'Close menu') : (isRTL ? 'فتح القائمة' : 'Open menu')}
+            aria-label={menuOpen ? (pick(locale, 'إغلاق القائمة', 'Close menu', 'Cerrar menú')) : (pick(locale, 'فتح القائمة', 'Open menu', 'Abrir menú'))}
             className="lg:hidden p-2 rounded-lg bg-gray-800/80 text-gray-300 border border-gray-700/60 hover:bg-gray-700 transition-colors">
             {menuOpen ? <IconClose /> : <IconMenu />}
           </button>
@@ -168,7 +169,7 @@ export default function Header({ locale }: Props) {
       </div>
 
       {/* ── Mobile Menu ── */}
-      <div id="mobile-menu" role="navigation" aria-label={isRTL ? 'قائمة الجوال' : 'Mobile navigation'}
+      <div id="mobile-menu" role="navigation" aria-label={pick(locale, 'قائمة الجوال', 'Mobile navigation', 'Navegación móvil')}
         className={`lg:hidden border-t border-gray-800/60 glass-card overflow-hidden transition-all duration-300 ease-out ${
         menuOpen ? 'max-h-[70vh] opacity-100' : 'max-h-0 opacity-0'
       }`}>

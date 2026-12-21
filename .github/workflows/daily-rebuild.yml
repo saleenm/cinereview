@@ -1,0 +1,36 @@
+name: Daily Rebuild
+
+# Cloudflare rebuilds the site after every push to main. The empty commit
+# refreshes "film of the day" and new films, and reading both databases keeps
+# the free Supabase projects from being paused for inactivity.
+on:
+  schedule:
+    - cron: '17 4 * * *'   # 7:17 صباحاً بتوقيت السعودية
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT || github.token }}
+
+      - name: Read one row from each database
+        run: |
+          curl -fsS -o /dev/null -H "apikey: $MOVIES_KEY" "https://myhshtzwdctyarmjkcwy.supabase.co/rest/v1/movies?select=id&limit=1"
+          curl -fsS -o /dev/null -H "apikey: $TOOLS_KEY" "https://tfnnaywcwuqulcwcvypc.supabase.co/rest/v1/tools?select=id&limit=1"
+        env:
+          # Public read-only keys, already part of the websites' own code
+          MOVIES_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15aHNodHp3ZGN0eWFybWprY3d5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0NDU1NzQsImV4cCI6MjEwMzAyMTU3NH0.FU8_7sEyDe-nMC_7ai86TIXE-2V1bX-MDkN_K28RkeY
+          TOOLS_KEY: __TK__
+
+      - name: Trigger a rebuild
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "Daily rebuild"
+          git pull --rebase origin main
+          git push

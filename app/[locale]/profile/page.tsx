@@ -19,13 +19,13 @@ function getRatings(): Record<string, number> {
 }
 
 const LABELS: Record<string, Record<string, string>> = {
-  title: { ar: 'ملفي الشخصي', en: 'My Profile', fr: 'Mon Profil', es: 'Mi Perfil', tr: 'Profilim', de: 'Mein Profil', ja: 'マイプロフィール', pt: 'Meu Perfil' },
-  watchlist: { ar: 'قائمة المشاهدة', en: 'Watchlist', fr: 'Ma Liste', es: 'Mi Lista', tr: 'İzleme Listesi', de: 'Merkliste', ja: 'ウォッチリスト', pt: 'Lista de Filmes' },
-  myRatings: { ar: 'تقييماتي', en: 'My Ratings', fr: 'Mes Notes', es: 'Mis Calificaciones', tr: 'Puanlarım', de: 'Meine Bewertungen', ja: '私の評価', pt: 'Minhas Avaliações' },
-  films: { ar: 'فيلم', en: 'films', fr: 'films', es: 'películas', tr: 'film', de: 'Filme', ja: '作品', pt: 'filmes' },
-  signInPrompt: { ar: 'سجّل دخولك للحفظ في السحابة', en: 'Sign in to save to cloud', fr: 'Connectez-vous pour sauvegarder', es: 'Inicia sesión para guardar', tr: 'Buluta kaydetmek için giriş yap', de: 'Anmelden zum Speichern', ja: 'クラウドに保存するにはサインイン', pt: 'Entre para salvar na nuvem' },
-  noWatchlist: { ar: 'قائمة المشاهدة فارغة', en: 'Watchlist is empty', fr: 'Liste vide', es: 'Lista vacía', tr: 'Liste boş', de: 'Liste leer', ja: 'リストが空です', pt: 'Lista vazia' },
-  noRatings: { ar: 'لم تقيّم أي فيلم بعد', en: 'No ratings yet', fr: 'Aucune note', es: 'Sin calificaciones', tr: 'Henüz puan yok', de: 'Keine Bewertungen', ja: '評価なし', pt: 'Sem avaliações' },
+  title: { ar: 'ملفي الشخصي', en: 'My Profile', es: 'Mi Perfil' },
+  watchlist: { ar: 'قائمة المشاهدة', en: 'Watchlist', es: 'Mi Lista' },
+  myRatings: { ar: 'تقييماتي', en: 'My Ratings', es: 'Mis Calificaciones' },
+  films: { ar: 'فيلم', en: 'films', es: 'películas' },
+  signInPrompt: { ar: 'سجّل دخولك للحفظ في السحابة', en: 'Sign in to save to cloud', es: 'Inicia sesión para guardar' },
+  noWatchlist: { ar: 'قائمة المشاهدة فارغة', en: 'Watchlist is empty', es: 'Lista vacía' },
+  noRatings: { ar: 'لم تقيّم أي فيلم بعد', en: 'No ratings yet', es: 'Sin calificaciones' },
 }
 
 export default function ProfilePage() {

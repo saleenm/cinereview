@@ -1,30 +1,22 @@
+import { pick } from '@/lib/pick'
 import React from 'react'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
-import { Cairo, Cinzel, Noto_Sans_JP } from 'next/font/google'
+import '@fontsource-variable/cairo'
+import '@fontsource/cinzel/400.css'
+import '@fontsource/cinzel/700.css'
+import '@fontsource/cinzel/900.css'
 import { RTL_LOCALES } from '@/lib/types'
 import PageTransition from '@/components/PageTransition'
 import type { Metadata, Viewport } from 'next'
 import { SITE_URL } from '@/lib/site'
 import '../globals.css'
 
-const cairo = Cairo({
-  subsets: ['arabic', 'latin'],
-  variable: '--font-cairo',
-  weight: ['300', '400', '500', '600', '700', '800', '900'],
-})
-
-const cinzel = Cinzel({
-  subsets: ['latin'],
-  variable: '--font-cinzel',
-  weight: ['400', '700', '900'],
-})
-
-const notoJP = Noto_Sans_JP({
-  subsets: ['latin'],
-  variable: '--font-noto-jp',
-  weight: ['400', '500', '700'],
-})
+// Fonts are bundled with the site, so visitors make no request to Google Fonts
+const FONT_VARS = {
+  '--font-cairo': '"Cairo Variable"',
+  '--font-cinzel': 'Cinzel',
+} as React.CSSProperties
 
 interface Props {
   children: React.ReactNode
@@ -32,7 +24,7 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  return ['ar', 'en', 'fr', 'es', 'tr', 'de', 'ja', 'pt'].map((locale) => ({ locale }))
+  return ['ar', 'en', 'es'].map((locale) => ({ locale }))
 }
 
 export const viewport: Viewport = {
@@ -72,7 +64,7 @@ const websiteJsonLd = {
   '@type': 'WebSite',
   name: 'CineReview',
   url: SITE_URL,
-  description: 'Movie reviews, ratings, and analysis in 8 languages',
+  description: 'Film guide in Arabic, English and Spanish',
   potentialAction: {
     '@type': 'SearchAction',
     target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/en/search?q={search_term_string}` },
@@ -91,7 +83,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       suppressHydrationWarning
       lang={locale}
       dir={isRTL ? 'rtl' : 'ltr'}
-      className={`${cairo.variable} ${cinzel.variable} ${notoJP.variable}`}
+      style={FONT_VARS}
     >
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
@@ -107,7 +99,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body className="bg-gray-950 text-gray-100 antialiased min-h-screen flex flex-col font-sans">
         {/* Skip to main content — accessibility */}
         <a href="#main-content" className="skip-nav">
-          {isRTL ? 'انتقل إلى المحتوى الرئيسي' : 'Skip to main content'}
+          {pick(locale, 'انتقل إلى المحتوى الرئيسي', 'Skip to main content', 'Ir al contenido principal')}
         </a>
         <NextIntlClientProvider messages={messages}>
           <PageTransition>{children}</PageTransition>

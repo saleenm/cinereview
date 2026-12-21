@@ -195,39 +195,6 @@ function buildMovieContentFromTMDB(details, translations, director, rating) {
   const ja = translations.ja
   const pt = translations.pt
 
-  const base = parseFloat((rating * 0.95 + 0.3).toFixed(1))
-  const offset = (v) => parseFloat(Math.min(9.9, Math.max(5.0, base + v)).toFixed(1))
-
-  // Genre-based pros/cons templates
-  const genres = (details.genres || []).map(g => g.name.toLowerCase())
-  const isAction = genres.includes('action')
-  const isDrama = genres.includes('drama')
-  const isAnimation = genres.includes('animation')
-
-  const prosAr = isDrama
-    ? ['عمق درامي استثنائي', 'أداء تمثيلي رائع', 'قصة إنسانية مؤثرة']
-    : isAction
-    ? ['إثارة وأكشن مبهر', 'مؤثرات بصرية رائعة', 'إيقاع سريع وممتع']
-    : isAnimation
-    ? ['رسوم متحركة خلابة', 'قصة عائلية ممتعة', 'موسيقى تصويرية رائعة']
-    : ['إخراج متميز', 'قصة مشوقة', 'أداء رائع للممثلين']
-
-  const consAr = rating >= 8.5
-    ? ['قد تكون طويلة للبعض']
-    : ['وتيرة بطيئة في بعض المشاهد', 'يحتاج تركيزاً عالياً']
-
-  const prosEn = isDrama
-    ? ['Exceptional dramatic depth', 'Outstanding performances', 'Emotionally powerful story']
-    : isAction
-    ? ['Thrilling action sequences', 'Impressive visual effects', 'Fast-paced and exciting']
-    : isAnimation
-    ? ['Stunning animation', 'Family-friendly story', 'Beautiful soundtrack']
-    : ['Strong direction', 'Compelling story', 'Great performances']
-
-  const consEn = rating >= 8.5
-    ? ['May feel long for some viewers']
-    : ['Slow pacing in some scenes', 'Requires close attention']
-
   const tags = [
     ...(details.genres || []).slice(0, 3).map(g => g.name.toLowerCase().replace(/\s+/g, '-')),
     String(details.release_date?.split('-')[0] || ''),
@@ -244,15 +211,6 @@ function buildMovieContentFromTMDB(details, translations, director, rating) {
     description_de: de?.overview || details.overview || '',
     description_ja: ja?.overview || details.overview || '',
     description_pt: pt?.overview || details.overview || '',
-    rating_story: offset(0.2),
-    rating_acting: offset(0.3),
-    rating_direction: offset(0.1),
-    rating_cinematography: offset(-0.1),
-    rating_music: offset(-0.3),
-    pros_ar: prosAr,
-    cons_ar: consAr,
-    pros_en: prosEn,
-    cons_en: consEn,
     tags,
   }
 }
@@ -301,27 +259,14 @@ function generateMovieTS(id, movie, credits, videos, ai) {
 
   // Ratings
   const imdb = parseFloat((movie.vote_average || 7).toFixed(1))
-  const rtScore = Math.round((movie.vote_average || 7) * 10)
-  const overall = parseFloat(Math.min(9.8, (movie.vote_average || 7) * 0.95 + 0.5).toFixed(1))
+  // TMDB audience score. Pages label it as such, so nothing else is derived from it.
+  const overall = imdb
 
-  const ratingStory = ai.rating_story || overall
-  const ratingActing = ai.rating_acting || overall
-  const ratingDirection = ai.rating_direction || overall
-  const ratingCinema = ai.rating_cinematography || overall
-  const ratingMusic = ai.rating_music || (overall - 0.5)
 
-  const prosAr = (ai.pros_ar || ['أداء رائع', 'قصة مشوقة', 'إخراج متميز']).map(escapeStr)
-  const consAr = (ai.cons_ar || ['وتيرة بطيئة في بعض الأحيان']).map(escapeStr)
-  const prosEn = (ai.pros_en || ['Great performances', 'Compelling story', 'Strong direction']).map(escapeStr)
-  const consEn = (ai.cons_en || ['Pacing issues in parts']).map(escapeStr)
   const tags = (ai.tags || [toSlug(movie.title)]).map(escapeStr)
 
   const genreStr = genres.map(g => `'${g}'`).join(', ')
   const castStr = cast.map(c => `'${escapeStr(c)}'`).join(', ')
-  const prosArStr = prosAr.map(p => `'${p}'`).join(', ')
-  const consArStr = consAr.map(c => `'${c}'`).join(', ')
-  const prosEnStr = prosEn.map(p => `'${p}'`).join(', ')
-  const consEnStr = consEn.map(c => `'${c}'`).join(', ')
   const tagsStr = tags.map(t => `'${t}'`).join(', ')
 
   let ts = `  {
@@ -343,19 +288,19 @@ function generateMovieTS(id, movie, credits, videos, ai) {
     description_de: '${escapeStr(ai.description_de || '')}',
     description_ja: '${escapeStr(ai.description_ja || '')}',
     description_pt: '${escapeStr(ai.description_pt || '')}',
-    rating_overall: ${overall}, rating_story: ${ratingStory}, rating_acting: ${ratingActing}, rating_direction: ${ratingDirection}, rating_cinematography: ${ratingCinema}, rating_music: ${ratingMusic},
-    imdb_rating: ${imdb}, rotten_tomatoes: ${rtScore},`
+    rating_overall: ${overall},
+    imdb_rating: ${imdb},`
 
   if (movie.budget > 0) ts += `\n    budget_million: ${(movie.budget / 1e6).toFixed(1)},`
   if (movie.revenue > 0) ts += `\n    box_office_million: ${(movie.revenue / 1e6).toFixed(0)},`
 
   ts += `
     duration: ${movie.runtime || 120}, language: '${movie.original_language?.toUpperCase() || 'EN'}', country: '${(movie.production_countries?.[0]?.iso_3166_1 || 'US')}',
-    reviews_count: ${Math.floor(Math.random() * 5000) + 1000}, is_featured: ${overall >= 8.5}, release_date: '${movie.release_date || year + '-01-01'}', tags: [${tagsStr}],
-    pros_ar: [${prosArStr}],
-    cons_ar: [${consArStr}],
-    pros_en: [${prosEnStr}],
-    cons_en: [${consEnStr}],
+    is_featured: ${overall >= 8.5}, release_date: '${movie.release_date || year + '-01-01'}', tags: [${tagsStr}],
+    pros_ar: [],
+    cons_ar: [],
+    pros_en: [],
+    cons_en: [],
   },`
 
   return { slug, ts }
@@ -458,7 +403,7 @@ async function main() {
   tracker.last_run = new Date().toISOString()
   tracker.tmdb_ids = [...(tracker.tmdb_ids || []), ...added.map(m => m.id)]
   saveTracker(tracker)
-  console.log('\n✅ تم الحفظ. الموقع يعرض الأفلام الجديدة خلال ساعة (إعادة التحقق من الكاش)')
+  console.log('\n✅ تم الحفظ. الموقع يعرض الأفلام الجديدة بعد إعادة النشر اليومية')
 
   // Summary
   console.log('\n' + '='.repeat(50))

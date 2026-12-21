@@ -9,10 +9,19 @@ jobs:
   send-push:
     runs-on: ubuntu-latest
     steps:
-      - name: Send daily film notification
+      - name: Check secrets
+        id: keys
+        env:
+          PUSH_SECRET: ${{ secrets.PUSH_SECRET }}
         run: |
-          curl -s -X POST \
+          if [ -n "$PUSH_SECRET" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Skipped. Add the missing keys in Settings > Secrets and variables > Actions"; fi
+
+      - name: Send daily film notification
+        if: steps.keys.outputs.ready == 'true'
+        run: |
+          curl -fsS -X POST \
             -H "Authorization: Bearer ${{ secrets.PUSH_SECRET }}" \
             -H "Content-Type: application/json" \
             -d '{"title":"🎬 فيلم اليوم — CineReview","body":"اكتشف فيلم اليوم المختار بعناية لك!","url":"/ar/movie-of-day"}' \
-            ${{ vars.SITE_URL }}/api/push/send
+            ${{ vars.SITE_URL || 'https://cinereview.saleenm.workers.dev' }}/api/push/send

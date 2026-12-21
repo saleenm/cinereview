@@ -1,8 +1,10 @@
+import { filmCount } from '@/lib/movie-utils'
+import { pick } from '@/lib/pick'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { getDirectorBySlug, getAllDirectors, getMovieDescription } from '@/lib/movies'
+import { getDirectorBySlug, getAllDirectors, MIN_DIRECTOR_FILMS } from '@/lib/movies'
 import { LOCALES } from '@/lib/types'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
@@ -14,14 +16,14 @@ import { SITE_URL } from '@/lib/site'
 interface Props { params: Promise<{ locale: string; slug: string }> }
 
 export async function generateStaticParams() {
-  const directors = (await getAllDirectors())
-  return ['ar', 'en'].flatMap((locale) =>
+  const directors = (await getAllDirectors()).filter((d) => d.movies.length >= MIN_DIRECTOR_FILMS)
+  return LOCALES.flatMap((locale) =>
     directors.map((d) => ({ locale, slug: d.slug }))
   )
 }
 
 const BASE = SITE_URL
-const LANGS = ['ar','en','fr','es','tr','de','ja','pt']
+const LANGS = ['ar', 'en', 'es']
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
@@ -29,13 +31,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const director = (await getDirectorBySlug(slug))
   if (!director) return {}
   const name = locale === 'ar' ? director.name_ar : director.name
-  const title = `${name} — ${director.movies.length} ${locale === 'ar' ? 'فيلم' : 'Films'} | CineReview`
-  const description = locale === 'ar'
-    ? `اكتشف أفلام المخرج ${name} — ${director.movies.length} فيلم مع تقييمات تفصيلية`
-    : `Discover ${name}'s filmography — ${director.movies.length} films with detailed reviews`
+  const top = [...director.movies].sort((a, b) => b.rating_overall - a.rating_overall)[0]
+  const both = name === director.name ? name : `${name} (${director.name})`
+  const title = pick(locale, `أفلام المخرج ${both} مرتبة حسب التقييم`, `${name} Movies, Ranked by Rating`, `Películas de ${name} ordenadas por nota`)
+  const count = filmCount(director.movies.length, locale)
+  const description = pick(locale, `أفلام المخرج ${name} في قائمة واحدة: ${count} مع القصة والأبطال والتقييم`, `${name}'s movies in one list: ${count} with plot, cast and rating`, `Películas de ${name}: ${count} con sinopsis, reparto y nota`)
   return {
     title,
-    description,
+    description: `${description} · ${locale === 'ar' ? top.title_ar : top.title} (${top.rating_overall})`,
+    ...(director.movies.length < MIN_DIRECTOR_FILMS ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: `${BASE}/${locale}/director/${slug}`,
       languages: Object.fromEntries(LANGS.map((l) => [l, `${BASE}/${l}/director/${slug}`])),
@@ -54,7 +58,6 @@ function DirectorJsonLd({ director, locale }: { director: Awaited<ReturnType<typ
     jobTitle: 'Film Director',
     knowsAbout: 'Filmmaking',
     worksFor: { '@type': 'Organization', name: 'Film Industry' },
-    sameAs: [`https://www.imdb.com/search/name/?name=${encodeURIComponent(director.name)}`],
     filmography: director.movies.map((m) => ({
       '@type': 'Movie',
       name: m.title,
@@ -85,8 +88,8 @@ export default async function DirectorPage({ params }: Props) {
     <>
       <DirectorJsonLd director={director} locale={locale} />
       <BreadcrumbJsonLd crumbs={[
-        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
-        { name: locale === 'ar' ? 'المخرجون' : 'Directors', url: `${SITE_URL}/${locale}/directors` },
+        { name: pick(locale, 'الرئيسية', 'Home', 'Inicio'), url: `${SITE_URL}/${locale}` },
+        { name: pick(locale, 'المخرجون', 'Directors', 'Directores'), url: `${SITE_URL}/${locale}/directors` },
         { name, url: `${SITE_URL}/${locale}/director/${slug}` },
       ]} />
       <Header locale={locale} />
@@ -115,7 +118,7 @@ export default async function DirectorPage({ params }: Props) {
               </div>
               <div className="flex-1 min-w-0">
                 <h1 className="text-2xl md:text-4xl font-black text-white mb-1 leading-tight">{name}</h1>
-                {isRTL && <p className="text-gray-500 text-sm mb-2">{director.name}</p>}
+                {isRTL && name !== director.name && <p className="text-gray-500 text-sm mb-2">{director.name}</p>}
                 <div className="flex flex-wrap gap-3 mt-3">
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-800/80 border border-gray-700/50 text-sm">
                     <svg width="13" height="13" fill="none" stroke="#f59e0b" strokeWidth="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16"/></svg>
@@ -129,7 +132,7 @@ export default async function DirectorPage({ params }: Props) {
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-sm">
                     <svg width="13" height="13" fill="#f59e0b" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                     <span className="text-amber-400 font-black">{avgRating}</span>
-                    <span className="text-gray-500">{isRTL ? 'متوسط' : 'avg'}</span>
+                    <span className="text-gray-500">{pick(locale, 'متوسط', 'avg', 'media')}</span>
                   </div>
                 </div>
               </div>

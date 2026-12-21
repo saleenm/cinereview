@@ -1,5 +1,6 @@
 'use client'
 
+import { pick } from '@/lib/pick'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { User } from '@supabase/supabase-js'
@@ -47,7 +48,7 @@ export default function UserMenu({ locale }: Props) {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
         </svg>
-        <span className="hidden sm:inline">{locale === 'ar' ? 'دخول' : 'Sign in'}</span>
+        <span className="hidden sm:inline">{pick(locale, 'دخول', 'Sign in', 'Entrar')}</span>
       </button>
     )
   }
@@ -84,21 +85,21 @@ export default function UserMenu({ locale }: Props) {
             onClick={() => setOpen(false)}
             className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-gray-800 text-sm text-gray-300 transition-colors"
           >
-            👤 {locale === 'ar' ? 'ملفي الشخصي' : 'My Profile'}
+            👤 {pick(locale, 'ملفي الشخصي', 'My Profile', 'Mi perfil')}
           </a>
           <a
             href={`/${locale}/watchlist`}
             onClick={() => setOpen(false)}
             className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-gray-800 text-sm text-gray-300 transition-colors"
           >
-            ★ {locale === 'ar' ? 'قائمتي' : 'My Watchlist'}
+            ★ {pick(locale, 'قائمتي', 'My Watchlist', 'Mi lista')}
           </a>
           <hr className="border-gray-800 my-1" />
           <button
             onClick={signOut}
             className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-red-900/30 text-sm text-red-400 transition-colors w-full"
           >
-            ↩ {locale === 'ar' ? 'تسجيل الخروج' : 'Sign out'}
+            ↩ {pick(locale, 'تسجيل الخروج', 'Sign out', 'Salir')}
           </button>
         </div>
       )}

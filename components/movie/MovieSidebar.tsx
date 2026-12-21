@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Movie } from '@/lib/types'
+import { countryName, languageName } from '@/lib/movie-utils'
 import { AFFILIATE_LINKS, AFFILIATE_REL } from '@/lib/affiliate-links'
 
 export interface MovieSidebarLabels {
@@ -61,8 +62,8 @@ export default function MovieSidebar({ movie, locale, director, related, labels,
           <Fact k={labels.year} v={String(movie.year)} num />
           <Fact k={labels.director} v={director} />
           <Fact k={labels.duration} v={`${movie.duration} ${labels.minutes}`} />
-          <Fact k={labels.language} v={movie.language} />
-          <Fact k={labels.country} v={movie.country} />
+          <Fact k={labels.language} v={languageName(movie.language, locale)} />
+          <Fact k={labels.country} v={countryName(movie.country, locale)} />
           {movie.budget_million ? <Fact k={labels.budget} v={`$${movie.budget_million}M`} num /> : null}
           {movie.box_office_million ? <Fact k={labels.boxOffice} v={`$${movie.box_office_million}M`} num /> : null}
         </dl>
@@ -99,8 +100,8 @@ export default function MovieSidebar({ movie, locale, director, related, labels,
 
       <Card title={labels.externalRatings}>
         <dl>
-          <Fact k="IMDb" v={`${movie.imdb_rating}/10`} num />
-          <Fact k="Rotten Tomatoes" v={`${movie.rotten_tomatoes}%`} num />
+          <Fact k={movie.audience_score ? 'TMDB' : 'IMDb'} v={`${movie.imdb_rating}/10`} num />
+          {movie.rotten_tomatoes != null && <Fact k="Rotten Tomatoes" v={`${movie.rotten_tomatoes}%`} num />}
           {movie.metacritic ? <Fact k="Metacritic" v={String(movie.metacritic)} num /> : null}
         </dl>
       </Card>

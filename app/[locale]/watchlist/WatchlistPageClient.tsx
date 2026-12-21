@@ -1,5 +1,6 @@
 'use client'
 
+import { pick } from '@/lib/pick'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -58,10 +59,10 @@ export default function WatchlistPageClient({ locale }: { locale: string }) {
     <main className="max-w-4xl mx-auto px-4 py-10">
       <div className="mb-8">
         <h1 className="text-3xl font-black text-white mb-1">
-          {isRTL ? '★ قائمة المشاهدة' : '★ Watchlist'}
+          {pick(locale, '★ قائمة المشاهدة', '★ Watchlist', '★ Mi lista')}
         </h1>
         <p className="text-gray-500 text-sm">
-          {movies.length} {isRTL ? 'فيلم' : 'films'}
+          {movies.length} {pick(locale, 'فيلم', 'films', 'películas')}
         </p>
       </div>
 
@@ -69,11 +70,11 @@ export default function WatchlistPageClient({ locale }: { locale: string }) {
         <div className="text-center py-20">
           <div className="text-6xl mb-4">🎬</div>
           <p className="text-gray-500 text-lg mb-6">
-            {isRTL ? 'قائمتك فارغة' : 'Your watchlist is empty'}
+            {pick(locale, 'قائمتك فارغة', 'Your watchlist is empty', 'Tu lista está vacía')}
           </p>
           <Link href={`/${locale}/movies`}
             className="px-6 py-3 bg-amber-500 text-gray-950 rounded-xl font-bold hover:bg-amber-400 transition-colors">
-            {isRTL ? 'تصفح الأفلام' : 'Browse Movies'}
+            {pick(locale, 'تصفح الأفلام', 'Browse Movies', 'Ver películas')}
           </Link>
         </div>
       ) : (

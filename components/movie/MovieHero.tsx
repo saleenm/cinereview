@@ -30,13 +30,12 @@ interface Props {
 function formatDate(date: string, locale: string): string | null {
   const d = new Date(date)
   if (Number.isNaN(d.getTime())) return null
-  return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(d)
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-SA-u-ca-gregory' : locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(d)
 }
 
 const Dot = () => <span aria-hidden className="h-1 w-1 rounded-full bg-cine-ink-faint" />
 
 export default function MovieHero({ movie, locale, title, director, genres, labels }: Props) {
-  const isAr = locale === 'ar'
   const released = movie.release_date ? formatDate(movie.release_date, locale) : null
 
   return (
@@ -71,7 +70,7 @@ export default function MovieHero({ movie, locale, title, director, genres, labe
           <h1 className="text-[clamp(40px,6vw,76px)] font-black leading-[1.02] tracking-[-0.01em] text-cine-ink">
             {title}
             <span className="mt-2.5 block font-display text-[0.28em] font-normal uppercase tracking-[0.08em] text-cine-ink-faint">
-              {isAr ? `${movie.title} — ${movie.year}` : movie.year}
+              {title !== movie.title ? `${movie.title} — ${movie.year}` : movie.year}
             </span>
           </h1>
         </div>

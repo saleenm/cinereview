@@ -1,6 +1,8 @@
 'use client'
 
+import { pick } from '@/lib/pick'
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Movie } from '@/lib/types'
@@ -10,16 +12,10 @@ interface Props {
   locale: string
 }
 
-const GENRE_LABELS: Record<string, string> = {
-  all: 'الكل', action: 'أكشن', drama: 'دراما',
-  thriller: 'إثارة', horror: 'رعب', scifi: 'خيال علمي',
-  romance: 'رومانسي', animation: 'أنيمي', documentary: 'وثائقي',
-  comedy: 'كوميدي', crime: 'جريمة', fantasy: 'فانتازيا',
-}
-
 const FALLBACK_POSTER = 'https://image.tmdb.org/t/p/w500/wwemzKWzjKYJFfCeiB57q3r4Bcm.png'
 
 export default function CinematicFilmGrid({ movies, locale }: Props) {
+  const tg = useTranslations('genres')
   const [activeGenre, setActiveGenre] = useState<string>('all')
   const [modalMovie, setModalMovie]   = useState<Movie | null>(null)
 
@@ -50,7 +46,7 @@ export default function CinematicFilmGrid({ movies, locale }: Props) {
               position:'relative', overflow:'hidden',
             }}
           >
-            {GENRE_LABELS[g] || g}
+            {tg(g)}
           </button>
         ))}
       </div>
@@ -113,7 +109,7 @@ export default function CinematicFilmGrid({ movies, locale }: Props) {
               <div style={{ textAlign:'center' }}>
                 <div style={{ fontSize:'3.5rem', color:'#d4a852', opacity:0.5, marginBottom:12 }}>▶</div>
                 <div style={{ fontSize:'0.7rem', letterSpacing:4, color:'rgba(212,168,82,0.4)', textTransform:'uppercase' }}>
-                  {isRTL ? 'المقطع الدعائي' : 'Trailer'}
+                  {pick(locale, 'المقطع الدعائي', 'Trailer', 'Tráiler')}
                 </div>
               </div>
             </div>
@@ -121,7 +117,7 @@ export default function CinematicFilmGrid({ movies, locale }: Props) {
               <span>★ {modalMovie.rating_overall}/10</span>
               <span>{modalMovie.year}</span>
               <span>{isRTL ? modalMovie.director_ar : modalMovie.director}</span>
-              <span>{modalMovie.duration}{isRTL ? 'د' : 'm'}</span>
+              <span>{modalMovie.duration}{pick(locale, 'د', 'm', 'min')}</span>
             </div>
           </div>
         </div>
@@ -231,7 +227,7 @@ function FilmCard({ movie, locale, isRTL, first, dimmed, onPlay }: {
           <span style={{ display:'flex', alignItems:'center', gap:4, color:'#d4a852', fontWeight:700 }}>
             ★ {movie.rating_overall}
           </span>
-          <span>{movie.duration}{locale === 'ar' ? 'د' : 'm'}</span>
+          <span>{movie.duration}{pick(locale, 'د', 'm', 'min')}</span>
           <span>{isRTL ? movie.director_ar : movie.director}</span>
         </div>
       </div>

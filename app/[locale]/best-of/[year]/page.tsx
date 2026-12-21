@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -15,7 +16,7 @@ interface Props { params: Promise<{ locale: string; year: string }> }
 
 export async function generateStaticParams() {
   const years = (await getAvailableYears())
-  return ['ar', 'en'].flatMap((locale) => years.map((year) => ({ locale, year: String(year) })))
+  return LOCALES.flatMap((locale) => years.map((year) => ({ locale, year: String(year) })))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -52,7 +53,6 @@ function BestOfJsonLd({ year, movies, locale }: { year: string; movies: Awaited<
         name: isAr ? m.title_ar : m.title,
         dateCreated: String(m.year),
         url: `${SITE_URL}/${locale}/movies/${m.slug}`,
-        aggregateRating: { '@type': 'AggregateRating', ratingValue: m.rating_overall, bestRating: 10 },
       },
     })),
   }
@@ -69,6 +69,7 @@ export default async function BestOfYearPage({ params }: Props) {
   if (movies.length === 0) notFound()
   const t = await getTranslations('bestOf')
   const tm = await getTranslations('movie')
+  const tg = await getTranslations('genres')
   const isRTL = locale === 'ar'
 
   const allYears = (await getAvailableYears())
@@ -80,8 +81,8 @@ export default async function BestOfYearPage({ params }: Props) {
     <>
       <BestOfJsonLd year={year} movies={movies} locale={locale} />
       <BreadcrumbJsonLd crumbs={[
-        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
-        { name: locale === 'ar' ? 'حسب السنة' : 'By Year', url: `${SITE_URL}/${locale}/best-of` },
+        { name: pick(locale, 'الرئيسية', 'Home', 'Inicio'), url: `${SITE_URL}/${locale}` },
+        { name: pick(locale, 'حسب السنة', 'By Year', 'Por año'), url: `${SITE_URL}/${locale}/best-of` },
         { name: year, url: `${SITE_URL}/${locale}/best-of/${year}` },
       ]} />
       <Header locale={locale} />
@@ -100,20 +101,20 @@ export default async function BestOfYearPage({ params }: Props) {
           const avg = (movies.reduce((s, m) => s + m.rating_overall, 0) / movies.length).toFixed(1)
           const topGenres = Object.entries(
             movies.flatMap(m => m.genres).reduce((acc: Record<string, number>, g) => { acc[g] = (acc[g] || 0) + 1; return acc }, {})
-          ).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g]) => g)
+          ).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g]) => tg(g as any))
           return (
             <div className="grid grid-cols-3 gap-4 mb-8">
               <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 text-center">
                 <div className="text-2xl font-black text-amber-400">{movies.length}</div>
-                <div className="text-gray-500 text-xs mt-1">{isRTL ? 'فيلم' : 'Films'}</div>
+                <div className="text-gray-500 text-xs mt-1">{pick(locale, 'فيلم', 'Films', 'Películas')}</div>
               </div>
               <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 text-center">
                 <div className="text-2xl font-black text-green-400">⭐ {avg}</div>
-                <div className="text-gray-500 text-xs mt-1">{isRTL ? 'متوسط التقييم' : 'Avg Rating'}</div>
+                <div className="text-gray-500 text-xs mt-1">{pick(locale, 'متوسط التقييم', 'Avg Rating', 'Nota media')}</div>
               </div>
               <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 text-center">
                 <div className="text-sm font-bold text-blue-400 leading-tight">{topGenres.join(' · ')}</div>
-                <div className="text-gray-500 text-xs mt-1">{isRTL ? 'أبرز الأنواع' : 'Top Genres'}</div>
+                <div className="text-gray-500 text-xs mt-1">{pick(locale, 'أبرز الأنواع', 'Top Genres', 'Géneros principales')}</div>
               </div>
             </div>
           )
@@ -122,7 +123,7 @@ export default async function BestOfYearPage({ params }: Props) {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-3xl font-black text-white mb-1">📅 {t('title')} {year}</h1>
-            <p className="text-gray-500">{movies.length} {isRTL ? 'فيلم' : 'films'} · {t('subtitle')}</p>
+            <p className="text-gray-500">{movies.length} {pick(locale, 'فيلم', 'films', 'películas')} · {t('subtitle')}</p>
           </div>
           {/* Year navigation */}
           <div className="flex gap-2">

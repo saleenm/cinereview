@@ -1,3 +1,4 @@
+import { pick } from '@/lib/pick'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -65,7 +66,6 @@ export default async function CollectionPage({ params }: Props) {
         '@type': 'Movie',
         name: isRTL ? m.title_ar : m.title,
         url: `${SITE_URL}/${locale}/movies/${m.slug}`,
-        aggregateRating: { '@type': 'AggregateRating', ratingValue: m.rating_overall, bestRating: 10 },
       },
     })),
   }
@@ -74,7 +74,7 @@ export default async function CollectionPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <BreadcrumbJsonLd crumbs={[
-        { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `${SITE_URL}/${locale}` },
+        { name: pick(locale, 'الرئيسية', 'Home', 'Inicio'), url: `${SITE_URL}/${locale}` },
         { name: d.title, url: `${SITE_URL}/${locale}/collection/${slug}` },
       ]} />
       <Header locale={locale} />
@@ -96,12 +96,12 @@ export default async function CollectionPage({ params }: Props) {
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-800/80 border border-gray-700/50 text-sm">
                     <svg width="13" height="13" fill="none" stroke="#f59e0b" strokeWidth="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16"/></svg>
                     <span className="text-white font-bold">{movies.length}</span>
-                    <span className="text-gray-400">{isRTL ? 'فيلم' : 'Films'}</span>
+                    <span className="text-gray-400">{pick(locale, 'فيلم', 'Films', 'Películas')}</span>
                   </div>
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-sm">
                     <svg width="13" height="13" fill="#f59e0b" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                     <span className="text-amber-400 font-black">{avg}</span>
-                    <span className="text-gray-500">{isRTL ? 'متوسط' : 'avg'}</span>
+                    <span className="text-gray-500">{pick(locale, 'متوسط', 'avg', 'media')}</span>
                   </div>
                 </div>
               </div>
@@ -128,7 +128,7 @@ export default async function CollectionPage({ params }: Props) {
           {/* Films section header */}
           <div className="flex items-center gap-3 mb-6">
             <div className="w-1 h-6 rounded-full bg-gradient-to-b from-amber-400 to-amber-600" />
-            <h2 className="text-xl font-black text-white">{isRTL ? 'الأفلام' : 'Films'}</h2>
+            <h2 className="text-xl font-black text-white">{pick(locale, 'الأفلام', 'Films', 'Películas')}</h2>
           </div>
 
           {movies.length === 0 ? (
@@ -137,7 +137,7 @@ export default async function CollectionPage({ params }: Props) {
                 style={{ background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.15)' }}>
                 {col.emoji}
               </div>
-              <p className="text-gray-400">{isRTL ? 'لا توجد أفلام في هذه المجموعة بعد' : 'No films in this collection yet'}</p>
+              <p className="text-gray-400">{pick(locale, 'لا توجد أفلام في هذه المجموعة بعد', 'No films in this collection yet', 'Aún no hay películas en esta colección')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">

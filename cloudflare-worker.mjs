@@ -1,17 +1,16 @@
 // Cloudflare entry point: wraps the OpenNext worker with an edge cache.
 //
-// Pages for fr/es/tr/de/ja/pt are not prerendered (Workers static asset file
-// limit), so they are rendered on demand. Caching that HTML at the edge for a
-// day means each page is rendered about once per day per data center instead
-// of on every visit — keeping CPU use inside the free plan's 10 ms limit.
-// (The Cache API only works on a custom domain; on *.workers.dev it is a no-op.)
+// Movies, main actors and directors are prerendered in all three languages.
+// Lesser-known actor and director pages are rendered on demand; caching that
+// HTML at the edge keeps CPU use inside the free plan's limit. (The Cache API
+// only works on a custom domain; on *.workers.dev it is a no-op.)
 
 import handler from './.open-next/worker.js'
 
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from './.open-next/worker.js'
 
 const EDGE_TTL = 60 * 60 * 24
-const CACHEABLE = /^\/(fr|es|tr|de|ja|pt)\/(movies|actor|director|blog)\/[^/]+\/?$/
+const CACHEABLE = /^\/(ar|en|es)\/(movies|actor|director|blog)\/[^/]+\/?$/
 
 export default {
   async fetch(request, env, ctx) {
