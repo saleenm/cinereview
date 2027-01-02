@@ -39,6 +39,7 @@ export default function FilmReel({ films, locale, heading }: { films: ReelFilm[]
         change: (i) => setAt(i),
         open: (i) => router.push(`/${locale}/movies/${films[i].slug}`),
         ready: () => setThree('on'),
+        fail: () => { stage.current?.destroy(); stage.current = null; setThree('off') },
       })
     }
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback

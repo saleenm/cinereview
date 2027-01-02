@@ -20,7 +20,12 @@ const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 
 /** Smaller TMDB size: a 3D card never needs more than 500px. */
-const small = (url: string) => url.replace(/\/t\/p\/[a-z0-9]+\//, '/t/p/w500/')
+/**
+ * Smaller TMDB size: a 3D card never needs more than 500px. The query string
+ * keeps the browser from reusing a copy it already saved for a plain <img>
+ * without CORS headers, which WebGL would refuse.
+ */
+const small = (url: string) => url.replace(/\/t\/p\/[a-z0-9]+\//, '/t/p/w500/') + (url.includes('?') ? '&' : '?') + 'gl=1'
 
 function dustTexture() {
   const c = document.createElement('canvas')
@@ -47,7 +52,7 @@ export function mountStage(
   canvas: HTMLCanvasElement,
   films: StageFilm[],
   start: number,
-  on: { change(i: number): void; open(i: number): void; ready(): void },
+  on: { change(i: number): void; open(i: number): void; ready(): void; fail(): void },
 ): Stage {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
@@ -68,7 +73,7 @@ export function mountStage(
   const plane = new PlaneGeometry(W, H)
   const frameGeo = new PlaneGeometry(W + 0.08, H + 0.08)
   const frameMat = new MeshBasicMaterial({ color: 0x2b2122 })
-  let loaded = 0
+  let shown = false
 
   const cards = films.map((f, i) => {
     const holder = new Group()
@@ -88,10 +93,13 @@ export function mountStage(
       mat.color.set(0xffffff)
       mat.needsUpdate = true
       ;(refl.material as ShaderMaterial).uniforms.map.value = tex
-      if (++loaded === Math.min(3, films.length)) on.ready()
-    }, undefined, () => { if (++loaded === Math.min(3, films.length)) on.ready() })
+      // Show the stage only once the poster in front has really loaded
+      if (i === start) { shown = true; on.ready() }
+    }, undefined, () => { if (i === start && !shown) { shown = true; on.fail() } })
     return { holder, face, mat, refl }
   })
+  // If the front poster never arrives, keep the plain strip
+  const giveUp = window.setTimeout(() => { if (!shown) { shown = true; on.fail() } }, 9000)
 
   // Dust caught in the beam
   const DUST = window.innerWidth < 700 ? 260 : 520
@@ -230,6 +238,7 @@ export function mountStage(
     go(i) { target = Math.min(films.length - 1, Math.max(0, i)) },
     destroy() {
       cancelAnimationFrame(raf)
+      clearTimeout(giveUp)
       ro.disconnect(); io.disconnect()
       document.removeEventListener('visibilitychange', vis)
       canvas.removeEventListener('pointerdown', down)

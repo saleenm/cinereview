@@ -1,5 +1,7 @@
 // CineReview Service Worker — offline caching + push notifications
-const CACHE = 'cinereview-v2'
+// v3: network first. v2 served every page from cache forever, so returning
+// visitors never saw new pages; activating v3 deletes that old cache.
+const CACHE = 'cinereview-v3'
 const STATIC = ['/en', '/en/movies', '/en/top-rated', '/en/blog']
 
 self.addEventListener('install', (e) => {
@@ -47,16 +49,15 @@ self.addEventListener('fetch', (e) => {
   // Skip API routes
   if (e.request.url.includes('/api/')) return
 
+  // Network first: always show the live site, fall back to the cache only offline
   e.respondWith(
-    caches.match(e.request).then(cached => {
-      if (cached) return cached
-      return fetch(e.request).then(res => {
-        if (res.ok) {
-          const clone = res.clone()
-          caches.open(CACHE).then(c => c.put(e.request, clone))
-        }
-        return res
-      }).catch(() => cached)
-    })
+    fetch(e.request).then(res => {
+      if (res.ok) {
+        const clone = res.clone()
+        caches.open(CACHE).then(c => c.put(e.request, clone))
+      }
+      return res
+    }).catch(() => caches.match(e.request))
   )
+
 })
