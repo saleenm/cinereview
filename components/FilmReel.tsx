@@ -2,9 +2,11 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, useState, ViewTransition } from 'react'
+import { useEffect, useRef, useState, ViewTransition, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
+import { useRouter } from 'next/navigation'
 import { pick } from '@/lib/pick'
+import type { Stage } from './cinema-stage'
 
 export interface ReelFilm { slug: string; title: string; original: string; year: number; director: string; score: number; line: string; poster: string; backdrop: string }
 
@@ -15,6 +17,39 @@ export default function FilmReel({ films, locale, heading }: { films: ReelFilm[]
   const [at, setAt] = useState(middle)
   const [leaving, setLeaving] = useState('')
   const film = films[at]
+  const router = useRouter()
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const stage = useRef<Stage | null>(null)
+  // 'off': plain strip · 'loading': 3D is starting behind the strip · 'on': 3D stage shown
+  const [three, setThree] = useState<'off' | 'loading' | 'on'>('off')
+
+  // The 3D stage loads after the page has painted, and only where it will run smoothly
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const probe = document.createElement('canvas')
+    if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
+    if (nav.connection?.saveData || (nav.deviceMemory && nav.deviceMemory < 3)) return
+    let gone = false
+    const startIt = async () => {
+      const { mountStage } = await import('./cinema-stage')
+      if (gone || !canvas.current) return
+      setThree('loading')
+      stage.current = mountStage(canvas.current, films, middle, {
+        change: (i) => setAt(i),
+        open: (i) => router.push(`/${locale}/movies/${films[i].slug}`),
+        ready: () => setThree('on'),
+      })
+    }
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback
+    const id = idle ? idle(startIt) : window.setTimeout(startIt, 600)
+    return () => {
+      gone = true
+      if (!idle) clearTimeout(id)
+      stage.current?.destroy()
+      stage.current = null
+    }
+  }, [films, middle, locale, router])
 
   useEffect(() => {
     const root = list.current
@@ -28,7 +63,15 @@ export default function FilmReel({ films, locale, heading }: { films: ReelFilm[]
     return () => io.disconnect()
   }, [middle])
 
-  const show = (i: number) => list.current?.children[(i + films.length) % films.length]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+  const show = (i: number) => {
+    const n = (i + films.length) % films.length
+    if (three === 'on' && stage.current) { stage.current.go(n); setAt(n); return }
+    list.current?.children[n]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+  }
+  const arrows = (e: KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (d) { e.preventDefault(); show(at + d) }
+  }
 
   return (
     <section className="relative isolate overflow-hidden" aria-roledescription="carousel" aria-label={heading}>
@@ -44,10 +87,10 @@ export default function FilmReel({ films, locale, heading }: { films: ReelFilm[]
           <p className="mt-2 line-clamp-2 max-w-xl text-gray-300">{film.line}</p>
         </div>
       </div>
-      <ul ref={list} dir="ltr" className="reel relative pb-8 pt-6" tabIndex={0} onKeyDown={(e) => {
-        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-        if (d) { e.preventDefault(); show(at + d) }
-      }}>
+      <div className="relative">
+      {/* 3D stage: the posters hang on a curved screen around the viewer */}
+      <canvas ref={canvas} aria-hidden className={`stage ${three === 'on' ? 'stage-on' : ''}`} />
+      <ul ref={list} dir="ltr" className={`reel relative pb-8 pt-6 ${three === 'on' ? 'reel-hidden' : ''}`} tabIndex={three === 'on' ? -1 : 0} inert={three === 'on'} onKeyDown={arrows}>
         {films.map((f, i) => (
           <li key={f.slug} data-i={i}>
             <Link href={`/${locale}/movies/${f.slug}`} tabIndex={i === at ? 0 : -1} aria-label={f.title}
@@ -59,6 +102,13 @@ export default function FilmReel({ films, locale, heading }: { films: ReelFilm[]
           </li>
         ))}
       </ul>
+      {three === 'on' && (
+        <div dir="ltr" className="stage-controls" onKeyDown={arrows}>
+          <button type="button" onClick={() => show(at - 1)} aria-label={pick(locale, 'الفيلم السابق', 'Previous film', 'Película anterior')}>‹</button>
+          <button type="button" onClick={() => show(at + 1)} aria-label={pick(locale, 'الفيلم التالي', 'Next film', 'Película siguiente')}>›</button>
+        </div>
+      )}
+      </div>
       <div className="flex justify-center pb-4"><Link href={`/${locale}/movies/${film.slug}`} className="btn-yellow min-w-56">{pick(locale, 'القصة والأبطال وأين تشاهده', 'Story, cast and where to watch', 'Historia, reparto y dónde verla')}</Link></div>
     </section>
   )
