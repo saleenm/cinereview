@@ -7,6 +7,7 @@ import '@fontsource/lalezar'
 import { RTL_LOCALES } from '@/lib/types'
 import type { Metadata, Viewport } from 'next'
 import { SITE_URL } from '@/lib/site'
+import PosterTilt from '@/components/PosterTilt'
 import '../globals.css'
 
 // Fonts are bundled with the site, so visitors make no request to Google Fonts
@@ -100,6 +101,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         <NextIntlClientProvider messages={messages}>
           {children}
         </NextIntlClientProvider>
+        <PosterTilt />
       </body>
     </html>
   )

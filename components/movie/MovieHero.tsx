@@ -42,7 +42,7 @@ export default function MovieHero({ movie, locale, title, director, genres, labe
   return (
     <section className="relative isolate">
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[24rem] overflow-hidden bg-velvet-deep md:h-[36rem]">
-        {still && <Image src={still} alt="" fill priority sizes="100vw" className="object-cover object-[center_20%]" />}
+        {still && <Image src={still} alt="" fill priority sizes="100vw" className="depth-still object-cover object-[center_20%]" />}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(19_13_14/.35),rgb(19_13_14/.25)_35%,#130D0E)]" />
       </div>
       <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-5 px-4 pt-40 md:grid-cols-[17rem_1fr] md:items-end md:pt-60">

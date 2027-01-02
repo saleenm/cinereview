@@ -119,6 +119,20 @@ button:not(:disabled) { cursor: pointer; }
 .poster { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: .6rem; background: #2B2122; }
 .poster img { transition: transform .5s var(--out); }
 a:hover > .poster img { transform: scale(1.045); }
+/* Pointer tilt (PosterTilt): the poster leans toward the mouse and catches the light */
+.poster { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--out), box-shadow .6s var(--out); }
+.poster.tilting { transition: transform .12s linear, box-shadow .3s var(--out); box-shadow: 0 30px 45px -22px rgb(0 0 0 / .95); z-index: 1; }
+.poster::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgb(255 243 214 / .32), transparent 55%); mix-blend-mode: soft-light; }
+.poster.tilting::after { opacity: 1; }
+.poster .score { z-index: 2; }
+
+/* Backdrop stills sink slowly as the page scrolls, so the poster floats in front of them */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .depth-still { animation: depth linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+  }
+}
+@keyframes depth { to { transform: translateY(18%) scale(1.08); filter: brightness(.55); } }
 .score { position: absolute; inset-block-end: 0; inset-inline-start: 0; min-width: 2.6rem; padding: .1rem .5rem 0; background: var(--color-marquee); color: var(--color-void); font: 400 1.25rem/1.5 var(--font-display); text-align: center; border-start-end-radius: .5rem; font-variant-numeric: tabular-nums; }
 
 .btn-yellow, .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 50px; padding: .4rem 1.5rem; border-radius: .6rem; font-weight: 700; transition: background-color .15s, transform .1s; }
