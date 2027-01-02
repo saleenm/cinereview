@@ -10,14 +10,36 @@ import { LOCALES, LOCALE_NAMES } from '@/lib/types'
 import SearchDialog, { openSearch } from './SearchDialog'
 import UserMenu from './UserMenu'
 
-/** A film frame with two sprocket holes and a star */
+const STAR = 'm19 6 3.2 6.9 7.5.9-5.5 5.2 1.4 7.4L19 22.8l-6.6 3.6 1.4-7.4-5.5-5.2 7.5-.9Z'
+
+/**
+ * A film frame with sprocket holes and a star, built as a small 3D object:
+ * the frame has thickness, the star stands out in front of it. It flips in on
+ * load, sways slowly, and spins once like a reel under the pointer.
+ */
 export function Logo() {
   return (
-    <svg width="38" height="34" viewBox="0 0 38 34" aria-hidden>
-      <rect width="38" height="34" rx="6" fill="#A3121F" />
-      {[5, 13, 21].map((y) => <g key={y} fill="#130D0E"><rect x="3" y={y} width="4" height="5" rx="1" /><rect x="31" y={y} width="4" height="5" rx="1" /></g>)}
-      <path d="m19 6 3.2 6.9 7.5.9-5.5 5.2 1.4 7.4L19 22.8l-6.6 3.6 1.4-7.4-5.5-5.2 7.5-.9Z" fill="#FFC93C" />
-    </svg>
+    <span className="logo3d" aria-hidden>
+      <span className="logo3d-body">
+        {/* Depth of the frame: layers stacked behind the face */}
+        {[1, 2, 3, 4, 5, 6, 7].map((z) => <span key={z} className="logo3d-edge" style={{ transform: `translateZ(${-z}px)` }} />)}
+        <svg className="logo3d-face" width="38" height="34" viewBox="0 0 38 34">
+          <defs>
+            <linearGradient id="logo-velvet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#C8182A" /><stop offset="1" stopColor="#7E0D19" /></linearGradient>
+          </defs>
+          <rect width="38" height="34" rx="6" fill="url(#logo-velvet)" />
+          {[5, 13, 21].map((y) => <g key={y} fill="#130D0E"><rect x="3" y={y} width="4" height="5" rx="1" /><rect x="31" y={y} width="4" height="5" rx="1" /></g>)}
+          <path d={STAR} fill="#000" opacity=".35" />
+        </svg>
+        <svg className="logo3d-star" width="38" height="34" viewBox="0 0 38 34">
+          <defs>
+            <linearGradient id="logo-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFE08A" /><stop offset=".55" stopColor="#FFC93C" /><stop offset="1" stopColor="#D99A12" /></linearGradient>
+          </defs>
+          <path d={STAR} fill="url(#logo-gold)" />
+        </svg>
+        <span className="logo3d-glint" />
+      </span>
+    </span>
   )
 }
 
@@ -52,7 +74,7 @@ export default function Header({ locale }: { locale: string }) {
     <>
       <header className="sticky top-0 z-50 bg-void" style={{ viewTransitionName: 'site-header' }}>
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4">
-          <Link href={base} className="flex min-h-11 items-center gap-2.5 font-display text-2xl"><Logo />{ts('name')}</Link>
+          <Link href={base} className="logo-link flex min-h-11 items-center gap-2.5 font-display text-2xl"><Logo /><span className="logo-word">{ts('name')}</span></Link>
           <nav aria-label={pick(locale, 'التنقل الرئيسي', 'Main navigation', 'Navegación principal')} className="ms-6 hidden items-center lg:flex">
             {main.map(([href, label]) => <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined} className="nav-link">{label}</Link>)}
             <details ref={more} className="group relative">
